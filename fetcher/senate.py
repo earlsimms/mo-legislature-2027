@@ -196,6 +196,8 @@ def keywords(year, session, log):
         kw = _txt(card.select_one(".heading--label"))
         for a in card.select("a.bill-number-color"):
             bid = _txt(a).replace(" ", "")
+            if not re.fullmatch(r"[A-Z]+\d+", bid):
+                continue  # before prefiling the page lists topic headings with blank bill numbers ("SB")
             out.setdefault(bid, [])
             if kw and kw not in out[bid]:
                 out[bid].append(kw)

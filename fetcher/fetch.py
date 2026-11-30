@@ -90,15 +90,51 @@ def signature(b):
                        [(h["date"], h["time"], h["committee"]) for h in b.get("hearings", [])], b.get("on_calendar")])
 
 
+def count_posted(year, sess, cfg):
+    """How many bills the House and Senate have posted for this session (0 before prefiling opens)."""
+    quiet = lambda *a: None
+    n = 0
+    try:
+        n += len(house.bill_list(year, sess, cfg["bill_types"]["House"], quiet))
+    except Exception:
+        pass  # before prefiling the House serves an error page instead of the XML
+    try:
+        n += len(senate.bill_list(year, sess, cfg["bill_types"]["Senate"], quiet))
+    except Exception:
+        pass
+    return n
+
+
+def choose_session(cfg, prev):
+    """Track cfg's session once it has bills; until then show cfg['fallback'] (with a PREVIEW banner).
+    Once a run has shown the new session it never flips back, even if a chamber's site is briefly down."""
+    fb = cfg.get("fallback")
+    target = cfg["session_year"]
+    if not fb:
+        return dict(cfg, preview=bool(cfg.get("preview")))
+    already = bool(prev) and prev.get("config", {}).get("session_year") == target and bool(prev.get("bills"))
+    n = None if already else count_posted(target, cfg["session_code"], cfg)
+    if already or n:
+        log("session", True, f"{cfg['session_label']}: tracking" + ("" if already else f" ({n} bills posted so far)"))
+        return {k: v for k, v in cfg.items() if k != "fallback"} | {"preview": False}
+    log("session", True, f"No {target} bills posted yet; showing the {fb['session_label']} until they are")
+    eff = {k: v for k, v in cfg.items() if k != "fallback"}
+    eff.update(fb)
+    eff["preview"] = True
+    eff["next_session_year"] = target
+    return eff
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=os.path.join(ROOT, "config.json"))
     ap.add_argument("--previous-url", default=os.environ.get("PREVIOUS_URL", ""))
     args = ap.parse_args()
     cfg = json.load(open(args.config))
-    year, sess = cfg["session_year"], cfg["session_code"]
     os.makedirs(DATA, exist_ok=True)
     prev = load_previous(os.path.join(DATA, "full.json"), args.previous_url)
+    cfg = choose_session(cfg, prev)
+    year, sess = cfg["session_year"], cfg["session_code"]
     prev_bills = {b["id"]: b for b in (prev or {}).get("bills", [])}
     if prev and prev.get("config", {}).get("session_year") != year:
         prev_bills = {}  # new session: nothing to compare against
@@ -220,7 +256,7 @@ def main():
         busy = sorted(d for d, n in cnt.items() if n >= 300)
         if busy:
             ref = datetime.fromisoformat(busy[-1]).date()
-            ref_note = f"Preview: \"this week\" is measured back from {ref.strftime('%B')} {ref.day}, {ref.year}, the last day of the 2026 regular session."
+            ref_note = f"Preview: \"this week\" is measured back from {ref.strftime('%B')} {ref.day}, {ref.year}, the last day of the {cfg['session_label'].lower()}."
     win = cfg.get("moving_window_days", 7)
     lo, hi = (ref - timedelta(days=win)).isoformat(), (today_ct + timedelta(days=win)).isoformat()
     for b in out:
@@ -256,7 +292,7 @@ def main():
 
     data = {
         "generated": now.isoformat(timespec="seconds"),
-        "config": {k: cfg[k] for k in ("session_year", "session_code", "title", "session_label", "preview", "preview_note", "key_bills") if k in cfg},
+        "config": {k: cfg[k] for k in ("session_year", "session_code", "title", "session_label", "preview", "preview_note", "key_bills", "next_session_year") if k in cfg},
         "show_ai": bool(cfg.get("summaries", {}).get("enabled") and cfg.get("summaries", {}).get("show_on_cards")),
         "moving_reference": ref.isoformat(), "moving_note": ref_note,
         "streams": media.STREAMS, "archives": media.ARCHIVES,

@@ -16,7 +16,7 @@ def code(year, session="R"):
 def _x(s):
     s = s.lstrip("\ufeff")
     if not s.lstrip().startswith("<ROOT"):
-        raise RuntimeError("not XML (House error page)")
+        raise RuntimeError("not XML (House error page; normal until the House posts its first bills for the session)")
     # House XML sometimes has stray '&'
     s = re.sub(r"&(?!amp;|lt;|gt;|quot;|apos;|#)", "&amp;", s)
     return ET.fromstring(s)
