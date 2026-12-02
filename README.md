@@ -1,7 +1,7 @@
 # Missouri General Assembly Bill Tracker (Missouri Strategies)
 
 A card dashboard of every House and Senate bill and joint resolution, built like the election-night dashboard
-(same cards, Missouri Strategies header, real dark mode, key-item stars). Live at https://earlsimms.github.io/mo-legislature-2027/ (repo earlsimms/mo-legislature-2027). Updates hourly January–May and hourly 7 AM–5 PM Central in December.
+(same cards, Missouri Strategies header, real dark mode, key-item stars). Live at https://earlsimms.github.io/mo-legislature-2027/ (repo earlsimms/mo-legislature-2027). Updates hourly January–May and hourly 7 AM–9 PM Central in December.
 
 ## What's here
 | Path | What it does |
@@ -9,7 +9,7 @@ A card dashboard of every House and Senate bill and joint resolution, built like
 | `config.json` | Session year/code, default key bills, Grok model. Set to 2027 with a 2026 `fallback`: the page shows 2026 (PREVIEW banner) until the first 2027 bills are posted, then switches to 2027 by itself and the banner goes away. |
 | `fetcher/` | Python fetcher. `python3 -m fetcher.fetch` writes `site/data/bills.json` (page), `full.json` (cache + "changed" baseline), `digest.html` / `digest.md`, `summaries.json`. |
 | `site/template.html` → `build_page.py` → `site/index.html` | The page; `build_page.py` inlines the logo as a data URI. |
-| `.github/workflows/update.yml` | Hourly January–May, hourly 7 AM–5 PM Central in December, plus on push and manual run. Deploys to the `gh-pages` branch. |
+| `.github/workflows/update.yml` | Hourly January–May, hourly 7 AM–9 PM Central in December, plus on push and manual run. Deploys to the `gh-pages` branch. |
 | `tests/` | Offline parser tests using archived (March 2025) copies of the official hearing pages. |
 
 Run locally: `pip install beautifulsoup4 lxml curl_cffi pymupdf`, then

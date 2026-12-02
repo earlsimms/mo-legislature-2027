@@ -11,7 +11,7 @@
     "session_code": "R",
     "session_label": "2026 Regular Session",
     "key_bills": ["SB1442", "HB2872"],
-    "preview_note": "Showing real 2026 regular-session bills. 2027 prefiling opens December 1, 2026; this page switches to 2027 bills automatically within about an hour of the first ones being posted (December checks run hourly 7 AM–5 PM Central)."
+    "preview_note": "Showing real 2026 regular-session bills. 2027 prefiling opens December 1, 2026; this page switches to 2027 bills automatically within about an hour of the first ones being posted (December checks run hourly 7 AM–9 PM Central)."
   },
   "bill_types": {"House": ["HB", "HJR"], "Senate": ["SB", "SJR"]},
   "moving_window_days": 7,
