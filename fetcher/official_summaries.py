@@ -87,5 +87,10 @@ def house(bills, cache_path, log, workers=6):
     if used:
         cache = {u: v for u, v in cache.items() if u in used}  # drop text for PDFs no longer shown (e.g. last session's)
     json.dump(cache, open(cache_path, "w"), separators=(",", ":"))
-    log("house_summaries", n > 0, f"{n} bills with an official House summary ({len(todo)} PDFs downloaded this run, {len(errs)} failed)")
+    offered = sum(1 for b in bills if b.get("official_summary_url"))
+    if offered:
+        log("house_summaries", n > 0, f"{n} bills with an official House summary ({len(todo)} PDFs downloaded this run, {len(errs)} failed)")
+    else:
+        log("house_summaries", True, "no official House summaries posted yet for this session (normal at the start of prefiling)")
+
     return n

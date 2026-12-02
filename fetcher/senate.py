@@ -65,6 +65,16 @@ def senators(mids, log):
     return out
 
 
+
+_NO_SUM = re.compile(r"^no summar(?:y|ies) available(?: for this bill)?\.?$", re.I)
+
+
+def real_summary(text):
+    """The Senate prints 'No summary available' on prefiled bills that have no official summary yet."""
+    t = (text or "").strip()
+    return "" if (not t or _NO_SUM.match(t)) else t
+
+
 def info(year, billid):
     s = get(f"{BT}/Bills/BillInformation?year={year}&billid={billid}")
     soup = BeautifulSoup(s, "lxml")
@@ -82,7 +92,7 @@ def info(year, billid):
     return {"sponsor_full": d.get("Sponsor", ""), "lr": d.get("LR Number", ""), "bill_string": d.get("Title", ""),
             "handler_full": d.get("House Handler", ""), "journal": d.get("Journal Page", ""),
             "effective": d.get("Effective Date", ""), "committee": d.get("Committee", ""),
-            "status": d.get("Current Status", ""), "official_summary": summ[:4000]}
+            "status": d.get("Current Status", ""), "official_summary": real_summary(summ[:4000])}
 
 
 def actions(year, billid, bt, bn):
@@ -167,7 +177,7 @@ def bills(year, session, types, log, cache=None, workers=5):
                 "short_title": "", "title": b["title"], "lr": inf["lr"], "effective": inf["effective"],
                 "senate_committee": inf["committee"], "senate_status": inf["status"],
                 "_summary": summ,
-                "official_summary": (summ or {}).get("text") or inf["official_summary"],
+                "official_summary": real_summary((summ or {}).get("text") or inf["official_summary"]),
                 "official_summary_version": (summ or {}).get("version") or ("Current bill summary" if inf["official_summary"] else ""),
                 "official_summary_url": f"{BT}/Bills/BillInformation?year={year}&billid={b['billid']}" if (summ or inf["official_summary"]) else "",
                 "handler": inf["handler_full"] or b["handler"],
