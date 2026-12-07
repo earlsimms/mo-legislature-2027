@@ -125,6 +125,25 @@ def choose_session(cfg, prev):
     return eff
 
 
+
+# Official filed/prefiled action, earliest match. Both chambers publish a date only (no time).
+FILED_RE = re.compile(r"^(Prefiled|Introduced and Read First Time|Read First Time|S First Read|H First Read)\b", re.I)
+
+
+def official_filed(actions):
+    hits = []
+    for a in actions or []:
+        tx = (a.get("text") or "").strip()
+        if a.get("date") and FILED_RE.match(tx):
+            hits.append((a["date"][:10], tx))
+    if not hits:
+        return "", ""
+    hits.sort()
+    d, tx = hits[0]
+    kind = "Prefiled" if re.search(r"prefiled", tx, re.I) else "Filed"
+    return d, kind
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=os.path.join(ROOT, "config.json"))
@@ -233,8 +252,20 @@ def main():
                         "label": "House archived video", "url": media.ARCHIVES["house_video"]["url"]})
         b["recordings"] = rec
         b["key"] = b["id"] in key_set
+        fd, fk = official_filed(b.get("actions"))
+        b["filed_date"], b["filed_kind"] = fd, fk
         # changed since the previous fetch
         old = prev_bills.get(b["id"])
+        # first_seen: only for bills that appear after this session already has a saved baseline.
+        # A missing baseline (first deploy, or a session switch) must not mark every existing bill as new.
+        if old and old.get("first_seen"):
+            b["first_seen"] = old["first_seen"]
+        elif old:
+            b["first_seen"] = old.get("first_seen") or ""
+        elif prev_bills:
+            b["first_seen"] = now.isoformat(timespec="seconds")
+        else:
+            b["first_seen"] = ""
         sig = signature(b)
         if old is None:
             b["changed_at"] = None if not prev_bills else now.isoformat(timespec="seconds")
@@ -305,7 +336,8 @@ def main():
     keep = ("id", "type", "number", "chamber", "label", "bill_string", "short_title", "title", "sponsor", "cosponsors", "topics",
             "stage", "status", "outcome", "committee", "committee_chamber", "in_committee", "last_action", "last_hearing",
             "hearings", "on_calendar", "recordings", "text_url", "text_version", "url", "key", "changed_at", "change",
-            "moving", "moving_why", "effective", "handler", "sum_preview", "sum_full_len", "sum_version", "sum_url")
+            "moving", "moving_why", "effective", "handler", "sum_preview", "sum_full_len", "sum_version", "sum_url",
+            "filed_date", "filed_kind", "first_seen")
     if cfg.get("summaries", {}).get("enabled") and cfg.get("summaries", {}).get("show_on_cards"):
         keep = keep + ("ai_summary",)
     compact = dict(data)

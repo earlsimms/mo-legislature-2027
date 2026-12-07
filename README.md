@@ -65,6 +65,12 @@ Each run writes `site/data/digest.html` (email-ready) and `digest.md`: key bills
 7 days. Nothing is sent. Delivery options to decide: (a) a once-a-day GitHub Actions step that emails `digest.html` through an SMTP/SendGrid
 secret, or (b) a Grok Bot routine that reads the published `digest.html` each morning and emails it.
 
+## New bills tab
+The **New bills** tab shows bills filed or prefiled in the last 48 hours, newest first, with the filed date on each card.
+- Both chambers publish a filed/prefiled **date without a time** (House bill XML `PubDate` on the "Prefiled (H)" / "Introduced and Read First Time (H)" action; Senate Actions panel "Prefiled" / "S First Read"). So a bill counts when its official filed date is **today or yesterday, Central Time**; a small note on the tab says so.
+- If a bill has no official filed date, the tab falls back to `first_seen`, a timestamp saved in `data/full.json` on gh-pages and carried forward each run. It is only set for bills that appear after the session already has a saved baseline, so the first run (or a session switch) never marks every existing bill as new.
+- Empty state: "No new bills in the last 48 hours."
+
 ## Known limits
 - Party is blank for a few House sponsors who are no longer in the House member list (for example, a member who left mid-term).
 - "Changed today" compares with the previous fetch, so the first run after a reset shows no badges.
