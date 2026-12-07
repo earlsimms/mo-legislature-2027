@@ -75,11 +75,65 @@ html.dark .chip,html.dark .hrow .bl a{color:#cbd5e1}html.dark .hrow .bl a.k{back
 html.dark .wl{background:#1e1b4b;border-color:#4338ca;color:#c7d2fe}html.dark .wl.audio{background:#052e1a;border-color:#15803d;color:#86efac}html.dark .wl.arch{background:#1a212b;border-color:#475569;color:#cbd5e1}
 html.dark #sources td,html.dark #sources th{border-color:#334155}html.dark .ok{color:#34d399}html.dark .fail{color:#f87171}
 html.dark .empty{color:#cbd5e1}html.dark #note{color:#fdba74}
+
+#syncbtn{cursor:pointer;border:0;border-radius:14px;padding:5px 12px;font-weight:600;background:#fff;color:#111}
+#syncstat{font-size:12px;font-weight:600;white-space:nowrap}
+#syncstat.ok{color:#86efac}#syncstat.err{color:#fecaca}#syncstat.busy{color:#fde68a}
+#importbar{display:none;background:#1e3a5f;color:#fff;padding:8px 16px;font-size:13px;align-items:center;flex-wrap:wrap;gap:8px}
+#importbar.on{display:flex}
+#importbar button{cursor:pointer;border:0;border-radius:14px;padding:4px 10px;font-weight:600}
+.syncdlg{border:0;border-radius:10px;padding:0;max-width:560px;width:calc(100% - 24px);box-shadow:0 10px 40px #0006;color:var(--ink);background:var(--card)}
+.syncdlg::backdrop{background:#0006}
+.syncdlg .box{padding:16px 18px 18px;max-height:80vh;overflow:auto}
+.syncdlg h2{margin:0 0 8px;font-size:18px}.syncdlg h3{margin:16px 0 6px;font-size:15px}
+.syncdlg p,.syncdlg li{font-size:13px;line-height:1.45}
+.syncdlg ol{padding-left:20px;margin:8px 0}
+.syncdlg label{display:block;font-weight:600;font-size:13px;margin:8px 0}
+.syncdlg input[type=password]{width:100%;padding:7px 8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#111;font:13px/1.3 ui-monospace,monospace}
+.syncdlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.syncdlg .row button,.syncdlg .box>form>.row button{cursor:pointer;border:1px solid #94a3b8;background:#fff;color:#0b3d6b;border-radius:14px;padding:6px 12px;font-weight:600;font-size:13px}
+.syncdlg .row button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.syncdlg .hint{font-size:12px;color:var(--mute)}
+html.dark .syncdlg input[type=password],html.dark .syncdlg .row button{background:#1a212b;color:#e5e7eb;border-color:#475569}
+html.dark .syncdlg .row button.pri{background:#2563eb;border-color:#2563eb;color:#fff}
+html.dark #importbar{background:#172554}
+@media(max-width:600px){#syncbtn{padding:5px 10px}#syncstat{width:100%;text-align:right}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
 <header><div style="display:flex;align-items:center;gap:12px"><img src="__LOGO__" alt="Missouri Strategies" style="height:52px;background:#fff;border-radius:6px;padding:3px"><div><div style="font:600 12px Georgia,serif;letter-spacing:3px;opacity:.85">MISSOURI STRATEGIES</div><h1 id="title">Missouri General Assembly Bill Tracker</h1></div></div>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div id="gen">Loading…</div><button id="darkbtn">🌙 Dark mode</button></div></header>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div id="gen">Loading…</div>
+<button type="button" id="syncbtn">Sync my key bills</button><span id="syncstat" hidden></span>
+<button id="darkbtn">🌙 Dark mode</button></div></header>
+<div id="importbar" role="status"><span id="importmsg"></span><button type="button" id="import-yes">Add them here</button><button type="button" id="import-no">Not now</button></div>
+<dialog id="syncdlg" class="syncdlg"><div class="box">
+<h2>Sync my key bills</h2>
+<p>Your starred bills stay private. They are saved in this browser, and if you connect a GitHub token they are also stored in a <b>secret Gist</b> that only your GitHub account can see. They are never added to this website or its public repository. Each person who connects uses their own Gist, so you only ever see your own stars.</p>
+<div id="sync-connected" hidden>
+<p>This browser is connected and will update your private Gist when you star or unstar a bill.</p>
+<p class="hint" id="sync-status-detail"></p>
+<div class="row"><button type="button" id="sync-now">Sync now</button><button type="button" id="sync-dis">Disconnect</button></div>
+<p class="hint" style="margin-top:10px">Disconnect clears the token from this browser. Your stars stay here, and the Gist is left in your GitHub account so another computer can still use it.</p>
+</div>
+<div id="sync-setup">
+<p><b>To keep the same stars on another computer</b> (one-time setup):</p>
+<ol>
+<li>Sign in to GitHub, then open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">the new-token page</a>.</li>
+<li>Name the token, for example “Bill tracker key bills,” and pick an expiration (90 days is fine).</li>
+<li>Resource owner: your own GitHub account. Under Repository access, choose “No access” if you see it (this does not need access to any repository). If the page requires a repository choice, pick “Public repositories.”</li>
+<li>Open Account permissions and set <b>Gists</b> to <b>Read and write</b>. Leave every other permission as No access.</li>
+<li>Generate the token, copy it, and paste it below. It is saved only in this browser — never in the website or the address bar.</li>
+</ol>
+<p class="hint">If you don’t see a Gists permission, use a <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Bill%20tracker%20key%20bills" target="_blank" rel="noopener">classic token</a> instead, and check only the <b>gist</b> scope.</p>
+<label>GitHub token <input type="password" id="sync-token" autocomplete="off" spellcheck="false"></label>
+<div class="row"><button type="button" class="pri" id="sync-connect">Connect</button></div>
+</div>
+<h3>Or copy a link (no token)</h3>
+<p>Copies a link with your current stars in the address. Open it on another computer and you will be asked whether to add them there. Anyone who has the link could import those stars, so treat it like a private note.</p>
+<div class="row"><button type="button" id="sync-copy">Copy my key bills link</button><button type="button" id="sync-close">Close</button></div>
+<p class="hint" id="sync-copy-msg"></p>
+</div></dialog>
+
 <div id="preview"></div>
 <section class="tallies" id="tallies"></section>
 <div class="live" id="live"></div>
@@ -98,6 +152,7 @@ html.dark .empty{color:#cbd5e1}html.dark #note{color:#fdba74}
 <section id="grid"></section><button id="more">Show more bills</button>
 <section id="cal"></section>
 <section id="sources"></section>
+<script src="key-sync.js"></script>
 <script>
 var OPEN={},FULL=null,FULLP=null,D,KEYS,TAB=((location.search.match(/tab=(\w+)/)||[])[1])||"key",SHOWN=120,CFG;
 var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -108,10 +163,11 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function tc(s){if(!s)return"";if(s!==s.toUpperCase())return s;return s.toLowerCase().replace(/\b([a-z])/g,function(m){return m.toUpperCase()}).replace(/\b(And|Of|The|For|To|In|On|Or|A)\b/g,function(m,w,i){return i?m.toLowerCase():m})}
 // stars are saved per session: bill numbers restart every session, so 2026 HB 1 is not 2027 HB 1
 function keyName(){return "mo-leg-keys-"+CFG.session_year}
-function loadKeys(){var s={};try{s=JSON.parse(localStorage.getItem(keyName())||(String(CFG.session_year)==="2026"&&localStorage.getItem("mo-leg-keys"))||"{}")}catch(e){}s.add=s.add||[];s.del=s.del||[];return s}
+function loadKeys(){var s={};try{s=JSON.parse(localStorage.getItem(keyName())||(String(CFG.session_year)==="2026"&&localStorage.getItem("mo-leg-keys"))||"{}")}catch(e){}return window.MOKeySync?MOKeySync.norm(s):(s.add=s.add||[],s.del=s.del||[],s)}
+function saveKeys(){localStorage.setItem(keyName(),JSON.stringify({add:KEYS.add||[],del:KEYS.del||[],ts:KEYS.ts||{}}))}
 function isKey(b){if(KEYS.add.indexOf(b.id)>=0)return true;if(KEYS.del.indexOf(b.id)>=0)return false;return !!b.key}
 function toggleKey(id){var b=D.bills.find(function(x){return x.id===id});var on=isKey(b);KEYS.add=KEYS.add.filter(function(x){return x!==id});KEYS.del=KEYS.del.filter(function(x){return x!==id});
- if(on&&b.key)KEYS.del.push(id);if(!on&&!b.key)KEYS.add.push(id);localStorage.setItem(keyName(),JSON.stringify(KEYS));tabs();render(true)}
+ if(on)KEYS.del.push(id);else KEYS.add.push(id);KEYS.ts=KEYS.ts||{};KEYS.ts[id]=Date.now();saveKeys();if(window.MOKeySync)MOKeySync.schedulePush();tabs();render(true)}
 function changedToday(b){return b.changed_at&&ctDay(new Date(b.changed_at))===ctDay()}
 function wl(s,extra){if(!s)return"";var st=D.streams[s];if(!st)return"";return '<a class="wl '+(st.kind==="audio"?"audio":"")+'" href="'+esc(st.url)+'" target="_blank" rel="noopener">'+(st.kind==="audio"?"🎧 ":"▶ ")+esc(extra||st.label)+'</a>'}
 function spn(b){var s=b.sponsor||{};var t=(s.chamber==="Senate"?"Sen. ":"Rep. ")+esc(s.name||"");if(s.party)t+=" ("+s.party+(s.district?"-"+(+s.district):"")+")";else if(s.district)t+=" (District "+(+s.district)+")";return t}
@@ -180,8 +236,73 @@ function init(d){D=d;CFG=d.config;KEYS=loadKeys();
  var u=function(f){var s={};B.forEach(function(b){[].concat(f(b)).forEach(function(v){if(v)s[v]=1})});return Object.keys(s).sort()};
  opts("fsp",u(function(b){return(b.sponsor||{}).name}));opts("fcm",u(function(b){return b.committee}));opts("ftp",u(function(b){return b.topics||[]}));opts("fst",u(function(b){return b.status}));
  var op=(location.search.match(/open=([A-Z]+\d+)/)||[])[1];if(op&&!OPEN[op]){OPEN[op]=1;FULLP=fetch("data/summaries-full.json?"+d.generated).then(function(r){return r.json()});FULLP.then(function(j){FULL=j;render(true)})}
- tabs();render();
- document.getElementById("sources").innerHTML='<h3 style="margin:6px 0">Data sources</h3><table><tr><th>Source</th><th>Status</th><th>Detail</th><th>Checked</th></tr>'+d.sources.map(function(s){return'<tr><td>'+esc(s.name.replace(/_/g," "))+'</td><td class="'+(s.ok?"ok":"fail")+'">'+(s.ok?"OK":"Failed")+'</td><td>'+esc(s.detail)+'</td><td>'+esc(ct(s.at))+'</td></tr>'}).join("")+'</table><p>Bill data comes from the official <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House</a> XML downloads and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> bill tracking pages. Key bills are saved in this browser; the default list is set in config.json.</p>'}
+ tabs();render();setupKeySync();
+ document.getElementById("sources").innerHTML='<h3 style="margin:6px 0">Data sources</h3><table><tr><th>Source</th><th>Status</th><th>Detail</th><th>Checked</th></tr>'+d.sources.map(function(s){return'<tr><td>'+esc(s.name.replace(/_/g," "))+'</td><td class="'+(s.ok?"ok":"fail")+'">'+(s.ok?"OK":"Failed")+'</td><td>'+esc(s.detail)+'</td><td>'+esc(ct(s.at))+'</td></tr>'}).join("")+'</table><p>Bill data comes from the official <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House</a> XML downloads and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> bill tracking pages. Key bills are saved in this browser (and, if you connect under Sync my key bills, in a secret Gist only you can see). The default list is set in config.json.</p>'}
+
+function collectKeySessions(){
+ var out={};out[String(CFG.session_year)]=MOKeySync.norm(KEYS);
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),m=/^mo-leg-keys-(\d+)$/.exec(k);if(m&&m[1]!==String(CFG.session_year)){try{out[m[1]]=MOKeySync.norm(JSON.parse(localStorage.getItem(k)||"{}"))}catch(e){}}}}catch(e){}
+ return out}
+function applyKeySessions(sessions){
+ Object.keys(sessions||{}).forEach(function(y){
+  var n=MOKeySync.norm(sessions[y]);
+  if(String(y)===String(CFG.session_year)){KEYS=n;saveKeys()}
+  else localStorage.setItem("mo-leg-keys-"+y,JSON.stringify(n))
+ });tabs();render(true)}
+function setSyncStatus(state,msg){
+ var el=document.getElementById("syncstat"),btn=document.getElementById("syncbtn");
+ var on=!!(window.MOKeySync&&MOKeySync.getToken());
+ document.getElementById("sync-connected").hidden=!on;
+ document.getElementById("sync-setup").hidden=on;
+ if(!on){el.hidden=true;el.textContent="";el.className="";btn.textContent="Sync my key bills";return}
+ btn.textContent="Key bill sync";
+ el.hidden=false;el.className=state==="error"?"err":state==="busy"?"busy":"ok";
+ el.textContent=state==="error"?"Sync error":state==="busy"?"Syncing…":"Synced";
+ var d=document.getElementById("sync-status-detail");if(d)d.textContent=msg||""}
+var pendingImport=null;
+function offerImport(sessions){
+ if(!sessions||!MOKeySync.countStars(sessions)&&!Object.keys(sessions).some(function(y){return (sessions[y].del||[]).length})){return}
+ pendingImport=sessions;
+ var n=MOKeySync.countStars(sessions);
+ document.getElementById("importmsg").textContent="This link includes "+n+" starred key bill"+(n===1?"":"s")+" from another browser. Add them to the list in this browser?";
+ document.getElementById("importbar").className="on"}
+var keySyncBound=false;
+function setupKeySync(){
+ if(!window.MOKeySync)return;
+ MOKeySync.attach({
+  getYear:function(){return CFG.session_year},
+  collectSessions:collectKeySessions,
+  applySessions:applyKeySessions,
+  onStatus:setSyncStatus
+ });
+ setSyncStatus(MOKeySync.getToken()?"busy":"off","");
+ if(keySyncBound){if(MOKeySync.getToken())MOKeySync.pullAndMerge().catch(function(){});return}
+ keySyncBound=true;
+ var dlg=document.getElementById("syncdlg");
+ document.getElementById("syncbtn").onclick=function(){if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
+ document.getElementById("sync-close").onclick=function(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
+ document.getElementById("sync-connect").onclick=function(){
+  var tok=document.getElementById("sync-token").value;
+  document.getElementById("sync-token").value="";
+  MOKeySync.connect(tok).then(function(){setSyncStatus("ok","Synced");if(dlg.close)dlg.close()}).catch(function(){})}
+ document.getElementById("sync-now").onclick=function(){MOKeySync.pullAndMerge().catch(function(){})}
+ document.getElementById("sync-dis").onclick=function(){MOKeySync.disconnect();setSyncStatus("off","");if(dlg.close)dlg.close()}
+ document.getElementById("sync-copy").onclick=function(){
+  var url=location.origin+location.pathname+location.search+"#"+MOKeySync.encodeHash(collectKeySessions());
+  var msg=document.getElementById("sync-copy-msg");
+  function ok(){msg.textContent="Link copied. Open it on the other computer and choose Add them here."}
+  function fail(){msg.textContent=url;window.prompt("Copy this link:",url)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok,fail);else fail()}
+ document.getElementById("import-yes").onclick=function(){
+  if(pendingImport){applyKeySessions(MOKeySync.mergeAll(collectKeySessions(),pendingImport));if(MOKeySync.getToken())MOKeySync.schedulePush()}
+  pendingImport=null;document.getElementById("importbar").className="";
+  if(history.replaceState)history.replaceState(null,"",location.pathname+location.search)}
+ document.getElementById("import-no").onclick=function(){pendingImport=null;document.getElementById("importbar").className=""}
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&MOKeySync.getToken())MOKeySync.pullAndMerge().catch(function(){})});
+ window.addEventListener("focus",function(){if(MOKeySync.getToken())MOKeySync.pullAndMerge().catch(function(){})});
+ var fromHash=MOKeySync.decodeHash(location.hash||"");
+ if(fromHash)offerImport(fromHash);
+ if(MOKeySync.getToken())MOKeySync.pullAndMerge().catch(function(){})}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;tabs();render();return}var k=e.target.closest("[data-k]");if(k){toggleKey(k.dataset.k);return}var sb=e.target.closest("[data-s]");if(sb){var id=sb.dataset.s;if(OPEN[id]){delete OPEN[id];render(true);return}OPEN[id]=1;render(true);
   if(!FULL){FULLP=FULLP||fetch("data/summaries-full.json?"+D.generated).then(function(r){return r.json()});FULLP.then(function(j){FULL=j;render(true)}).catch(function(){delete OPEN[id];FULLP=null;render(true);alert("Could not load the full summary. Use the official summary link instead.")})}return}
  var c=e.target.closest("[data-t]");if(c){ftp.value=c.dataset.t;if(TAB==="key"||TAB==="cal"){TAB="all"}render();tabs();window.scrollTo({top:document.getElementById("tabs").offsetTop,behavior:"smooth"})}});

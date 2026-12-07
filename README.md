@@ -31,6 +31,21 @@ Run locally: `pip install beautifulsoup4 lxml curl_cffi pymupdf`, then
 ## Key bills
 Default list in `config.json` → `key_bills` (2027; none picked yet) and `fallback.key_bills` (2026: SB 1442, HB 2872). Bill numbers restart each session, so each session has its own list and stars are saved per session. Anyone can star/unstar on a card; that's saved in their browser (localStorage).
 
+### Sync stars across computers (optional, private)
+Chrome does not sync `localStorage`, so stars on one computer do not appear on another by themselves. **Sync my key bills** in the header is optional:
+
+1. Sign in to GitHub and open [the new-token page](https://github.com/settings/personal-access-tokens/new).
+2. Name the token (for example “Bill tracker key bills”) and pick an expiration (90 days is fine).
+3. Resource owner: your own account. Repository access: “No access” if you see it (this does not need a repository); otherwise “Public repositories.”
+4. Under Account permissions, set **Gists** to **Read and write**. Leave every other permission as No access.
+5. Generate the token, copy it, and paste it into the dialog. It is stored only in that browser, never in this repository, the page address, or the server.
+
+The page then finds or creates a **secret** Gist named with the description “Missouri General Assembly Bill Tracker — private key bills” (file `mo-bill-tracker-key-bills.json`). The second computer uses the same steps and the same GitHub account; it finds that Gist by the description. Each person who connects uses their own token and their own Gist, so you only ever see your own stars. Disconnect clears the token from that browser; the stars stay there.
+
+If you don’t see a Gists permission, use a [classic token](https://github.com/settings/tokens/new?scopes=gist&description=Bill%20tracker%20key%20bills) and check only the **gist** scope.
+
+Without a token, **Copy my key bills link** puts your stars in the URL hash. Opening the link on another computer offers to merge them. Anyone who has that link could import those stars, so treat it like a private note. Visitors who never use Sync keep their stars only in their own browser.
+
 ## Official bill summaries (every card)
 Each card shows the chamber's own published summary for the bill's most current version, labeled with that version
 (Introduced, Committee, Perfected, Senate Substitute, Truly Agreed and Finally Passed, …). Text is not rewritten.
