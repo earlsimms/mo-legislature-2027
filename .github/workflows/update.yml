@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v5
         with: {fetch-depth: 1}
       - name: Install Python packages (no apt/system packages, so an Ubuntu mirror outage can't fail the run)
-        run: pip install -q --retries 5 beautifulsoup4 lxml curl_cffi pymupdf
+        run: pip install -q --retries 5 beautifulsoup4 lxml curl_cffi pymupdf numpy
       - name: Restore previous data ("Changed today" baseline, Senate cache, House summary-PDF text cache, optional Grok summaries, roll-call votes)
         continue-on-error: true
         run: |

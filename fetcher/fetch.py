@@ -344,6 +344,13 @@ def main():
 
     # full copy (cache for next run) and compact copy for the page
     json.dump(data, open(os.path.join(DATA, "full.json"), "w"), separators=(",", ":"))
+    # ---- Predicted votes (model fitted on past sessions in history/; see fetcher/predict.py)
+    try:
+        json.dump(topics or {}, open(os.path.join(DATA, "topics.json"), "w"), separators=(",", ":"))
+        from . import predict
+        predict.run(year, DATA, log, full=out, topics_map=topics)
+    except Exception as e:
+        log("predictions", False, f"predictions not refreshed: {e}")
     keep = ("id", "type", "number", "chamber", "label", "bill_string", "short_title", "title", "sponsor", "cosponsors", "topics",
             "stage", "status", "outcome", "committee", "committee_chamber", "in_committee", "last_action", "last_hearing",
             "hearings", "on_calendar", "recordings", "text_url", "text_version", "url", "key", "changed_at", "change",

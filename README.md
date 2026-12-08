@@ -10,11 +10,12 @@ A card dashboard of every House and Senate bill and joint resolution, built like
 | `fetcher/` | Python fetcher. `python3 -m fetcher.fetch` writes `site/data/bills.json` (page), `votes.json` (scorecard roll calls), `full.json` (cache + "changed" baseline), `digest.html` / `digest.md`, `summaries.json`. |
 | `site/template.html` → `build_page.py` → `site/index.html` | The page; `build_page.py` inlines the logo as a data URI. |
 | `.github/workflows/update.yml` | Hourly January–May, hourly 7 AM–9 PM Central in December, plus on push and manual run. Deploys to the `gh-pages` branch. |
+| `history/` | Past sessions (2021–2026) fetched once by `python3 -m fetcher.history 2021 … 2026` and committed: `votes-YYYY.json` (every House and Senate floor roll call, same format as `votes.json`) and `bills-YYYY.json` (title, sponsor, official subject headings). `model.json` = fitted Predicted-votes model + backtest numbers (`python3 -m fetcher.predict backtest`). |
 | `tests/` | Offline parser tests (archived hearing pages), key-sync / position / scorecard tests (`node tests/test_key_sync.js`, `node tests/test_scorecard.js`, `python3 tests/test_scorecard_ui.py`, …) using fixed data and a mocked GitHub Gist API. |
 
-Run locally: `pip install beautifulsoup4 lxml curl_cffi pymupdf`, then
+Run locally: `pip install beautifulsoup4 lxml curl_cffi pymupdf numpy`, then
 `python3 -m fetcher.fetch && python3 build_page.py && cd site && python3 -m http.server` → http://localhost:8000
-(`?theme=dark`, `?tab=moving|cal|house|senate|jr` work in the URL).
+(`?theme=dark`, `?tab=moving|cal|house|senate|jr|score|pred` and `?pv=SB1` (open a bill's predicted votes) work in the URL).
 
 ## Data sources (all official, no API keys)
 - **House:** `documents.house.mo.gov/xml/{YY}{n}-BillList.XML` + one XML per bill (actions, sponsor, subjects, bill text, summaries,
@@ -97,6 +98,28 @@ The **📊 Scorecard** tab scores every legislator on recorded floor votes, usin
 - **Senate:** the daily journal PDFs listed on `senate.mo.gov/journallist/` (roll calls with each senator's vote, motion text, journal page). Members from `senate.mo.gov/Senators/`.
 - Every roll call's member votes are checked against the printed totals. Runs are incremental: only new journal days plus the last 2 days (journals get corrected) are read; the rest is carried forward from gh-pages. A new session starts a fresh file.
 - Members who left mid-session stay on the scorecard as "former" members. Duplicate last names are told apart by the district printed in the roll call.
+
+## Predicted votes (🔮)
+Every bill card has a **🔮 Predicted votes** row (predicted Yes–No in each chamber, chamber that votes next first).
+**Members ▸** opens every legislator's prediction — Likely Yes / Lean Yes / Toss-up / Lean No / Likely No, chance of a yes vote,
+and one or two plain-English reasons — sortable and filterable by chamber, party and label. The **🔮 Predictions** tab lists your
+key and watched bills. Built by `fetcher/predict.py` on every run (`site/data/predictions.json` + `site/data/pred/{bill}.json`)
+from official roll calls only:
+1. **Topic:** how the member (and their party) voted on past bills with the same official subject headings, title words and
+   RSMo chapters. Rule-based; `TOPIC_TAGGER` in `predict.py` is the hook for optional AI tagging later (off, no AI calls).
+2. **Party:** party's record on bills from the sponsor's party, on this sponsor's bills, on this kind of motion; sponsor/co-sponsor; agreement with the sponsor.
+3. **Bloc:** closest allies by pairwise agreement on contested votes (their earlier votes on the bill, their topic leanings).
+4. **Same bill:** the member's own earlier floor vote on the bill and the other chamber's vote (via the left–right scale).
+   Committee votes are not published as data by either chamber, so they are not used.
+5. **Ideology:** one-dimensional left–right score from the first SVD component of all contested roll calls, and how that scale split past votes on the same topics.
+
+A logistic model (separate weights for Democrats) combines them. **Backtest** (trained on 2022–2025, every 2026 floor vote predicted
+with results hidden, earlier 2026 votes used as they happened): 88.8% of 57,688 individual votes right vs 86.1% for
+"everyone votes yes"; on contested roll calls (≥10% against the majority) 81.6% vs 74.3%
+(knowing exactly how each party split would give 86.5%). Each signal alone on contested votes: topic 77.9%,
+party 76.6%, bloc 77.5%, same bill 78.2%, ideology 75.4%. The only tuning was the
+regularization strength, picked on 2025. New members (fewer than 5 past floor votes) lean on party and allies and are marked lower confidence.
+2027 predictions use the model refit on 2022–2026 and update every run as 2027 roll calls arrive.
 
 ## Known limits
 - Party is blank for a few House sponsors who are no longer in the House member list (for example, a member who left mid-term).
