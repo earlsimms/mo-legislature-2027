@@ -52,6 +52,15 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.startswith("/data/votes.json"):
+            # fixed empty vote file for the fixture session (the scorecard tab has its own tests)
+            body = json.dumps({"session_year": FIXTURE["config"]["session_year"], "members": [], "votes": []}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         return super().do_GET()
 
 

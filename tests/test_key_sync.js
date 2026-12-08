@@ -91,3 +91,24 @@ const hs = S.decodeHash("#" + S.encodeHash({ "2027": { add: ["SB1"], positions: 
 eq(hs["2027"].positions.SB1, { p: "supported", ts: 5 }, "hash link carries positions");
 if (fails) { console.error(fails + " failed"); process.exit(1); }
 console.log("position tests passed");
+
+// ---- scorecard weights (bill weight 1-5, per-vote override "vote:<id>", 0 = override removed) ----
+eq(S.norm({ add: ["HB1"], positions: { HB1: { p: "supported", ts: 1 } } }).weights, undefined, "gist with only stars + positions: no weights key added");
+const oldGist = { "2027": { add: ["SB1"], positions: { SB1: { p: "opposed", ts: 10 } } } };
+const localW = { "2027": { add: ["SB1"], positions: { SB1: { p: "opposed", ts: 10 } }, weights: { SB1: { w: 4, ts: 20 } } } };
+const mw = S.mergeAll(localW, oldGist)["2027"];
+eq([mw.add, mw.positions.SB1.p, mw.weights.SB1], [["SB1"], "opposed", { w: 4, ts: 20 }], "old gist (no weights) merges with local weights; stars and positions kept");
+eq(S.mergeAll(oldGist, localW)["2027"].weights.SB1.w, 4, "weights pulled from gist into a browser that has none");
+const W1 = { SB1: { w: 2, ts: 100 }, "vote:H2027-010-004": { w: 5, ts: 100 }, HB7: { w: 3, ts: 900 } };
+const W2 = { SB1: { w: 5, ts: 300 }, "vote:H2027-010-004": { w: 0, ts: 400 }, HB7: { w: 1, ts: 200 } };
+const mm = S.mergeW(W1, W2);
+eq(mm.SB1, { w: 5, ts: 300 }, "newer bill weight wins");
+eq(mm["vote:H2027-010-004"], { w: 0, ts: 400 }, "newer override removal (0) wins, so removals sync");
+eq(mm.HB7, { w: 3, ts: 900 }, "newer local bill weight wins over older remote");
+eq(S.mergeW({ SB1: { w: 2, ts: 5 } }, { SB1: { w: 4, ts: 5 } }).SB1.w, 2, "tie keeps local");
+eq(S.normW({ SB1: { w: 9, ts: 1 }, SB2: { w: 0, ts: 1 }, "vote:x": { w: 0, ts: 1 }, SB3: { w: "3", ts: 1 }, SB4: "x" }),
+  { "vote:x": { w: 0, ts: 1 }, SB3: { w: 3, ts: 1 } }, "invalid weights dropped (bill weights 1-5; only per-vote may be 0)");
+const hw = S.decodeHash("#" + S.encodeHash({ "2027": { add: [], weights: { SB1: { w: 3, ts: 7 }, "vote:S2027-005-002": { w: 2, ts: 8 } } } }));
+eq(hw["2027"].weights, { SB1: { w: 3, ts: 7 }, "vote:S2027-005-002": { w: 2, ts: 8 } }, "copy-link backup carries weights");
+if (fails) { console.error(fails + " failed"); process.exit(1); }
+console.log("weight sync tests passed");
