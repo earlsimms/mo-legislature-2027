@@ -32,6 +32,41 @@
     // positions: {billId: {p: "supported"|"opposed"|"neutral"|"", ts}}  ("" = cleared back to no position)
     var pos = normPos(s.positions);
     if (Object.keys(pos).length) out.positions = pos;
+    // scorecard weights: {billId: {w: 1-5, ts}} and per-vote overrides {"vote:<voteId>": {w: 1-5|0, ts}}
+    // (0 = override removed, back to the bill weight)
+    var w = normW(s.weights);
+    if (Object.keys(w).length) out.weights = w;
+    return out;
+  }
+
+  /* Weights are whole numbers 1-5 (per-vote overrides may be 0 = removed). */
+  function normW(w) {
+    var out = {};
+    if (!w || typeof w !== "object") return out;
+    Object.keys(w).forEach(function (id) {
+      var v = w[id];
+      if (!id || !v || typeof v !== "object") return;
+      var n = Math.round(+v.w);
+      if (!(n >= 0 && n <= 5)) return;
+      if (n === 0 && id.indexOf(VOTE_PREFIX) !== 0) return;
+      out[id] = { w: n, ts: +v.ts || 0 };
+    });
+    return out;
+  }
+
+  var VOTE_PREFIX = "vote:";
+
+  /* Last change wins per key. Ties keep "a" (the local copy). */
+  function mergeW(a, b) {
+    a = normW(a); b = normW(b);
+    var out = {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function (id) {
+      if (out[id]) return;
+      var x = a[id], y = b[id];
+      if (!x) out[id] = y;
+      else if (!y) out[id] = x;
+      else out[id] = (y.ts > x.ts) ? y : x;
+    });
     return out;
   }
 
@@ -69,6 +104,7 @@
      other side did not also add that bill. */
   function mergeKeys(a, b) {
     var pa = a && a.positions, pb = b && b.positions;
+    var wa = a && a.weights, wb = b && b.weights;
     a = norm(a); b = norm(b);
     var ids = {}, out = { add: [], del: [], ts: {} };
     a.add.concat(a.del, b.add, b.del).forEach(function (id) { ids[id] = 1; });
@@ -89,6 +125,8 @@
     });
     var pm = mergePos(pa, pb);
     if (Object.keys(pm).length) out.positions = pm;
+    var wm = mergeW(wa, wb);
+    if (Object.keys(wm).length) out.weights = wm;
     return out;
   }
 
@@ -293,7 +331,7 @@
     var years = {}, out = {};
     Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (y) { years[y] = 1; });
     Object.keys(years).forEach(function (y) {
-      out[y] = mergeKeys(a[y], b[y]); // also merges positions (last change wins)
+      out[y] = mergeKeys(a[y], b[y]); // also merges positions and weights (last change wins)
     });
     return out;
   }
@@ -361,6 +399,9 @@
     mergeKeys: mergeKeys,
     mergePos: mergePos,
     normPos: normPos,
+    mergeW: mergeW,
+    normW: normW,
+    VOTE_PREFIX: VOTE_PREFIX,
     POS_VALUES: POS_VALUES,
     mergeAll: mergeAll,
     encodeHash: encodeHash,

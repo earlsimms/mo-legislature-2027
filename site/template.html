@@ -111,6 +111,55 @@ html.dark .syncdlg input[type=password],html.dark .syncdlg .row button{backgroun
 html.dark .syncdlg .row button.pri{background:#2563eb;border-color:#2563eb;color:#fff}
 html.dark #importbar{background:#172554}
 @media(max-width:600px){#syncbtn{padding:5px 10px}#syncstat{width:100%;text-align:right}}
+
+/* Scorecard */
+#score{padding:4px 16px 16px}
+.schead h2{margin:4px 0 6px;font-size:18px;color:var(--navy)}html.dark .schead h2{color:#93c5fd}
+.scmeth{font-size:12.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--navy);border-radius:6px;padding:8px 10px;margin:0 0 10px;box-shadow:0 1px 2px #0002}
+.sccontrols{padding:0 0 8px}.sccount{font-size:12px;color:var(--mute);margin:0 0 6px}
+.scbtn{border:1px solid #94a3b8;background:#fff;color:#0b3d6b;border-radius:14px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.sctable-wrap{overflow-x:auto;background:var(--card);border-radius:8px;box-shadow:0 1px 2px #0002}
+.sctable{border-collapse:collapse;width:100%;font-size:13px}
+.sctable th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.sctable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sctable tbody tr[data-scm]{cursor:pointer}.sctable tbody tr[data-scm]:hover{background:var(--chip)}
+.sctable tr.R td:first-child{box-shadow:inset 4px 0 var(--r)}.sctable tr.D td:first-child{box-shadow:inset 4px 0 var(--d)}
+.scname{background:none;border:0;padding:0;font:600 13px system-ui;color:#1e3a8a;cursor:pointer;text-align:left}.scname:hover{text-decoration:underline}
+.scpct{white-space:nowrap}.scb{display:inline-block;width:70px;height:8px;background:#e5e7eb;border-radius:4px;margin-right:6px;vertical-align:middle;overflow:hidden}
+.scb i{display:block;height:100%}.scb.hi i{background:#16a34a}.scb.mid i{background:#d97706}.scb.lo i{background:#dc2626}
+.scbills{margin-top:10px;background:var(--card);border-radius:8px;box-shadow:0 1px 2px #0002;padding:8px 12px}
+.scbills summary{cursor:pointer;font-weight:700}.scbl{max-height:520px;overflow:auto;margin-top:6px}
+.scbrow{border-top:1px solid var(--line);padding:6px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}.scbrow .posrow{margin:0}
+.scbt{flex:1 1 280px;min-width:0;font-size:13px}
+.wtrow{display:inline-flex;align-items:center;gap:4px}.wtrow label{font-weight:600;color:var(--mute)}
+.wtsel{font:600 13px system-ui;border:1px solid #94a3b8;border-radius:12px;padding:3px 6px;min-height:28px;background:#fff;color:#111}
+.scnav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.scmember{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border-radius:8px;padding:12px 14px;box-shadow:0 1px 2px #0002;border-left:6px solid #9ca3af}
+.scmember.R{border-left-color:var(--r)}.scmember.D{border-left-color:var(--d)}.scmember h2{margin:0 0 2px;font-size:20px}
+.scbig{text-align:right}.scbig b{display:block;font-size:30px;color:var(--navy)}.scbig span{font-size:12px;color:var(--mute)}html.dark .scbig b{color:#93c5fd}
+.scstats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.scstats span{background:var(--card);border-radius:14px;padding:3px 10px;font-size:12px;box-shadow:0 1px 2px #0002}
+.scres{font-weight:700;font-size:12px;white-space:nowrap}.r-match{color:#15803d}.r-miss{color:#b91c1c}.r-other{color:var(--mute);font-weight:600}
+.scfoot{font-size:11.5px;color:var(--mute);line-height:1.45;margin:10px 0 0}
+.printonly,.po{display:none}
+.scbrand{align-items:center;gap:12px;border-bottom:4px solid var(--red);padding-bottom:8px;margin-bottom:10px}.scbrand img{height:48px}
+.scbk{font:600 12px Georgia,serif;letter-spacing:3px;color:var(--navy)}.scbt2{font-size:18px;font-weight:700}
+html.dark .scbtn,html.dark .wtsel{background:#1a212b;color:#e5e7eb;border-color:#475569}html.dark .scname{color:#93c5fd}
+html.dark .scb{background:#334155}html.dark .r-match{color:#4ade80}html.dark .r-miss{color:#f87171}
+@media(max-width:600px){#score{padding-left:10px;padding-right:10px}.sccontrols select{flex:1 1 45%;max-width:none}.scbig{text-align:left}.sctable{font-size:12px}}
+@media print{
+ @page{margin:12mm}
+ html,html.dark{--bg:#fff;--card:#fff;--ink:#111;--mute:#444;--line:#ccc;--chip:#eee;color-scheme:light}
+ body{background:#fff;color:#111;font-size:11px}
+ header,#preview,#importbar,.tallies,.live,nav,#controls,#note,#count,#grid,#more,#cal,#sources,.noprint,dialog{display:none!important}
+ #score{padding:0}.printonly{display:flex}.po{display:inline}.wtsel{display:none}
+ .sctable-wrap,.scmember,.scstats span,.scmeth{box-shadow:none;overflow:visible}
+ .sctable th,.sctable td{padding:3px 5px}.sctable tr{break-inside:avoid}
+ a{color:#111;text-decoration:none}
+ .scbills{display:none}
+ body.print-all #score{display:none!important}body.print-all #printsc{display:block!important}
+ .scpage{break-after:page}.scpage .scbrand{display:flex}
+}
+#printsc[hidden]{display:none}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -121,7 +170,7 @@ html.dark #importbar{background:#172554}
 <div id="importbar" role="status"><span id="importmsg"></span><button type="button" id="import-yes">Add them here</button><button type="button" id="import-no">Not now</button></div>
 <dialog id="syncdlg" class="syncdlg"><div class="box">
 <h2>Sync my key bills</h2>
-<p>Your starred bills stay private. They are saved in this browser, and if you connect a GitHub token they are also stored in a <b>secret Gist</b> that only your GitHub account can see. They are never added to this website or its public repository. Each person who connects uses their own Gist, so you only ever see your own stars.</p>
+<p>Your starred bills, Supported/Opposed positions and scorecard weights stay private. They are saved in this browser, and if you connect a GitHub token they are also stored in a <b>secret Gist</b> that only your GitHub account can see. They are never added to this website or its public repository. Each person who connects uses their own Gist, so you only ever see your own stars.</p>
 <div id="sync-connected" hidden>
 <p>This browser is connected and will update your private Gist when you star or unstar a bill.</p>
 <p class="hint" id="sync-status-detail"></p>
@@ -165,8 +214,12 @@ html.dark #importbar{background:#172554}
 <div id="note"></div><div id="count"></div>
 <section id="grid"></section><button id="more">Show more bills</button>
 <section id="cal"></section>
+<section id="score" hidden></section>
+<section id="printsc" hidden></section>
 <section id="sources"></section>
 <script src="key-sync.js"></script>
+<script src="scorecard.js"></script>
+<script src="scorecard-ui.js"></script>
 <script>
 var OPEN={},FULL=null,FULLP=null,D,KEYS,TAB=((location.search.match(/tab=(\w+)/)||[])[1])||"key",SHOWN=120,CFG;
 var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -191,7 +244,17 @@ function setPos(id,val){POS=POS||{};POS[id]={p:(window.MOKeySync&&MOKeySync.POS_
 function posSelect(b){var v=posOf(b.id),id="pos-"+b.id;
  return '<div class="posrow"><label for="'+esc(id)+'">Position</label><select class="possel" id="'+esc(id)+'" data-pos="'+esc(b.id)+'">'+
   '<option value=""'+(v?"":" selected")+'>No position</option>'+["supported","opposed","neutral"].map(function(x){return '<option value="'+x+'"'+(v===x?" selected":"")+'>'+POSN[x]+'</option>'}).join("")+'</select>'+
-  (v?'<span class="poslbl pos-'+v+'">'+({"supported":"✓ ","opposed":"✕ ","neutral":"● "})[v]+POSN[v]+'</span>':"")+'</div>'}
+  (v?'<span class="poslbl pos-'+v+'">'+({"supported":"✓ ","opposed":"✕ ","neutral":"● "})[v]+POSN[v]+'</span>':"")+((v==="supported"||v==="opposed")&&window.billWtCtl?billWtCtl(b.id):"")+'</div>'}
+var WT={};
+function wtName(){return "mo-leg-wt-"+CFG.session_year}
+function loadWt(){var s={};try{s=JSON.parse(localStorage.getItem(wtName())||"{}")}catch(e){}return window.MOKeySync?MOKeySync.normW(s):(s||{})}
+function saveWt(){localStorage.setItem(wtName(),JSON.stringify(WT))}
+// scorecard weights: bill weights 1-5 (default 1); per-vote overrides stored as "vote:<vote id>" (0 = override removed)
+function billWeight(id){var e=WT&&WT[id];return e&&e.w>=1?e.w:1}
+function voteOverride(vid){var e=WT&&WT["vote:"+vid];return e&&e.w>=1?e.w:0}
+function voteWeight(v){return voteOverride(v.id)||billWeight1(v)}
+function billWeight1(v){var w=1;(v.bills||[]).forEach(function(b){w=Math.max(w,billWeight(b))});return w}
+function setWeight(key,w){WT=WT||{};WT[key]={w:w,ts:Date.now()};saveWt();if(window.MOKeySync)MOKeySync.schedulePush()}
 var POS={},POSFOCUS=null;
 function changedToday(b){return b.changed_at&&ctDay(new Date(b.changed_at))===ctDay()}
 function wl(s,extra){if(!s)return"";var st=D.streams[s];if(!st)return"";return '<a class="wl '+(st.kind==="audio"?"audio":"")+'" href="'+esc(st.url)+'" target="_blank" rel="noopener">'+(st.kind==="audio"?"🎧 ":"▶ ")+esc(extra||st.label)+'</a>'}
@@ -238,7 +301,9 @@ function filtered(){var q=document.getElementById("q").value.trim().toLowerCase(
   if(q){var hay=(b.label+" "+b.id+" "+(b.bill_string||"")+" "+(b.short_title||"")+" "+b.title+" "+((b.sponsor||{}).name||"")+" "+(b.topics||[]).join(" ")+" "+(b.committee||"")).toLowerCase();if(hay.indexOf(q)<0&&hay.replace(/\s/g,"").indexOf(qn)<0)return false}return true});
  var s=srt.value;if(TAB==="new"&&s==="num")r.sort(function(a,b){return newSortKey(b).localeCompare(newSortKey(a))||(b.number-a.number)});else if(s==="recent")r.sort(function(a,b){return((b.last_action||{}).date||"").localeCompare((a.last_action||{}).date||"")});else if(s==="stage")r.sort(function(a,b){return b.stage-a.stage||((b.last_action||{}).date||"").localeCompare((a.last_action||{}).date||"")});
  return r}
-function render(keep){var cal=document.getElementById("cal"),g=document.getElementById("grid"),c=document.getElementById("controls");
+function render(keep){var cal=document.getElementById("cal"),g=document.getElementById("grid"),c=document.getElementById("controls"),sc=document.getElementById("score");
+ if(TAB==="score"){g.style.display="none";g.innerHTML="";c.style.display="none";more.style.display="none";cal.style.display="none";document.getElementById("count").textContent="";document.getElementById("note").textContent="";sc.hidden=false;renderScore(sc);return}
+ sc.hidden=true;sc.innerHTML="";
  if(TAB==="cal"){g.style.display="none";c.style.display="none";more.style.display="none";document.getElementById("count").textContent="";document.getElementById("note").textContent="";cal.style.display="block";calendar();return}
  cal.style.display="none";g.style.display="";c.style.display="";if(!keep)SHOWN=120;var r=filtered();
  document.getElementById("note").textContent=TAB==="new"?"The House and Senate publish the filed or prefiled date without a time, so this tab counts bills whose official filed date is today or yesterday (Central Time). If a bill has no official date, it is counted from when this site first saw it, over the last 48 hours. Newest first.":TAB==="moving"?(D.moving_note||"")+" Includes bills with an upcoming hearing, on a floor calendar, or with an action in the last 7 days.":TAB==="key"&&!r.length?"":"";
@@ -257,10 +322,10 @@ function calendar(){var cal=document.getElementById("cal"),hs=D.hearings||[],key
   h+='</div>'});
  cal.innerHTML=h}
 function tabs(){var n={key:0,new:0,house:0,senate:0,jr:0,moving:0};D.bills.forEach(function(b){if(isKey(b))n.key++;if(isNewBill(b))n.new++;if(/JR$/.test(b.type))n.jr++;else if(b.chamber==="House")n.house++;else n.senate++;if(b.moving)n.moving++});
- var hc=(D.hearings||[]).length;var T=[["key","★ Key bills",n.key],["new","New bills",n.new],["house","House bills",n.house],["senate","Senate bills",n.senate],["jr","Joint resolutions",n.jr],["moving","Moving this week",n.moving],["cal","Hearings calendar",hc]];
+ var hc=(D.hearings||[]).length;var T=[["key","★ Key bills",n.key],["new","New bills",n.new],["house","House bills",n.house],["senate","Senate bills",n.senate],["jr","Joint resolutions",n.jr],["moving","Moving this week",n.moving],["cal","Hearings calendar",hc],["score","📊 Scorecard",scoreTabCount()]];
  document.getElementById("tabs").innerHTML=T.map(function(t){return'<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+'<span class="n">'+t[2].toLocaleString()+'</span></button>'}).join("")}
 function opts(id,vals){var el=document.getElementById(id),first=el.options[0].outerHTML;el.innerHTML=first+vals.map(function(v){return'<option>'+esc(v)+'</option>'}).join("")}
-function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();
+function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();WT=loadWt();
  document.getElementById("title").textContent=(CFG.title||"Bill Tracker")+" · "+(CFG.session_label||"");
  document.getElementById("gen").textContent="Updated "+ct(d.generated);
  if(CFG.preview){var p=document.getElementById("preview");p.style.display="block";p.textContent="PREVIEW · "+(CFG.preview_note||"")}
@@ -271,24 +336,28 @@ function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();
  var u=function(f){var s={};B.forEach(function(b){[].concat(f(b)).forEach(function(v){if(v)s[v]=1})});return Object.keys(s).sort()};
  opts("fsp",u(function(b){return(b.sponsor||{}).name}));opts("fcm",u(function(b){return b.committee}));opts("ftp",u(function(b){return b.topics||[]}));opts("fst",u(function(b){return b.status}));
  var op=(location.search.match(/open=([A-Z]+\d+)/)||[])[1];if(op&&!OPEN[op]){OPEN[op]=1;FULLP=fetch("data/summaries-full.json?"+d.generated).then(function(r){return r.json()});FULLP.then(function(j){FULL=j;render(true)})}
- tabs();render();setupKeySync();
- document.getElementById("sources").innerHTML='<h3 style="margin:6px 0">Data sources</h3><table><tr><th>Source</th><th>Status</th><th>Detail</th><th>Checked</th></tr>'+d.sources.map(function(s){return'<tr><td>'+esc(s.name.replace(/_/g," "))+'</td><td class="'+(s.ok?"ok":"fail")+'">'+(s.ok?"OK":"Failed")+'</td><td>'+esc(s.detail)+'</td><td>'+esc(ct(s.at))+'</td></tr>'}).join("")+'</table><p>Bill data comes from the official <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House</a> XML downloads and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> bill tracking pages. Key bills are saved in this browser (and, if you connect under Sync my key bills, in a secret Gist only you can see). The default list is set in config.json.</p>'}
+ tabs();render();setupKeySync();loadVotes(d.generated);
+ document.getElementById("sources").innerHTML='<h3 style="margin:6px 0">Data sources</h3><table><tr><th>Source</th><th>Status</th><th>Detail</th><th>Checked</th></tr>'+d.sources.map(function(s){return'<tr><td>'+esc(s.name.replace(/_/g," "))+'</td><td class="'+(s.ok?"ok":"fail")+'">'+(s.ok?"OK":"Failed")+'</td><td>'+esc(s.detail)+'</td><td>'+esc(ct(s.at))+'</td></tr>'}).join("")+'</table><p>Bill data comes from the official <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House</a> XML downloads and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> bill tracking pages. Scorecard votes come from the official House roll calls and journals and the Senate journals. Key bills, positions and scorecard weights are saved in this browser (and, if you connect under Sync my key bills, in a secret Gist only you can see). The default list is set in config.json.</p>'}
 
 function collectKeySessions(){
  var out={},cur=String(CFG.session_year);out[cur]=MOKeySync.norm(KEYS);out[cur].positions=MOKeySync.normPos(POS);
+ var cw=MOKeySync.normW(WT);if(Object.keys(cw).length)out[cur].weights=cw;
  var years={};
- try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),m=/^mo-leg-(keys|pos)-(\d+)$/.exec(k);if(m)years[m[2]]=1}}catch(e){}
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),m=/^mo-leg-(keys|pos|wt)-(\d+)$/.exec(k);if(m)years[m[2]]=1}}catch(e){}
  Object.keys(years).forEach(function(y){if(y===cur)return;
-  var ks={},ps={};try{ks=JSON.parse(localStorage.getItem("mo-leg-keys-"+y)||"{}")}catch(e){}
+  var ks={},ps={},ws={};try{ks=JSON.parse(localStorage.getItem("mo-leg-keys-"+y)||"{}")}catch(e){}
   try{ps=JSON.parse(localStorage.getItem("mo-leg-pos-"+y)||"{}")}catch(e){}
-  out[y]=MOKeySync.norm(ks);out[y].positions=MOKeySync.normPos(ps)});
+  try{ws=JSON.parse(localStorage.getItem("mo-leg-wt-"+y)||"{}")}catch(e){}
+  out[y]=MOKeySync.norm(ks);out[y].positions=MOKeySync.normPos(ps);
+  ws=MOKeySync.normW(ws);if(Object.keys(ws).length)out[y].weights=ws});
  return out}
 function applyKeySessions(sessions){
  Object.keys(sessions||{}).forEach(function(y){
   var n=MOKeySync.norm(sessions[y]);
   var ps=MOKeySync.normPos(sessions[y]&&sessions[y].positions);
-  if(String(y)===String(CFG.session_year)){KEYS=n;saveKeys();POS=ps;savePos()}
-  else{localStorage.setItem("mo-leg-keys-"+y,JSON.stringify(n));localStorage.setItem("mo-leg-pos-"+y,JSON.stringify(ps))}
+  var ws=MOKeySync.normW(sessions[y]&&sessions[y].weights);
+  if(String(y)===String(CFG.session_year)){KEYS=n;saveKeys();POS=ps;savePos();WT=ws;saveWt()}
+  else{localStorage.setItem("mo-leg-keys-"+y,JSON.stringify(n));localStorage.setItem("mo-leg-pos-"+y,JSON.stringify(ps));localStorage.setItem("mo-leg-wt-"+y,JSON.stringify(ws))}
  });tabs();render(true)}
 function setSyncStatus(state,msg){
  var el=document.getElementById("syncstat"),btn=document.getElementById("syncbtn");
@@ -303,10 +372,11 @@ function setSyncStatus(state,msg){
 var pendingImport=null;
 function offerImport(sessions){
  var np=sessions?Object.keys(sessions).reduce(function(a,y){var ps=(sessions[y]||{}).positions||{};return a+Object.keys(ps).filter(function(id){return ps[id]&&ps[id].p}).length},0):0;
- if(!sessions||!MOKeySync.countStars(sessions)&&!np&&!Object.keys(sessions).some(function(y){return (sessions[y].del||[]).length})){return}
+ var nw=sessions?Object.keys(sessions).reduce(function(a,y){return a+Object.keys(MOKeySync.normW((sessions[y]||{}).weights)).length},0):0;
+ if(!sessions||!MOKeySync.countStars(sessions)&&!np&&!nw&&!Object.keys(sessions).some(function(y){return (sessions[y].del||[]).length})){return}
  pendingImport=sessions;
  var n=MOKeySync.countStars(sessions);
- document.getElementById("importmsg").textContent="This link includes "+n+" starred key bill"+(n===1?"":"s")+(np?" and "+np+" bill position"+(np===1?"":"s"):"")+" from another browser. Add them to the list in this browser?";
+ document.getElementById("importmsg").textContent="This link includes "+n+" starred key bill"+(n===1?"":"s")+(np?" and "+np+" bill position"+(np===1?"":"s"):"")+(nw?" and "+nw+" scorecard weight"+(nw===1?"":"s"):"")+" from another browser. Add them to the list in this browser?";
  document.getElementById("importbar").className="on"}
 var keySyncBound=false;
 function setupKeySync(){
