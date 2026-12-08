@@ -46,6 +46,12 @@ If you don’t see a Gists permission, use a [classic token](https://github.com/
 
 Without a token, **Copy my key bills link** puts your stars in the URL hash. Opening the link on another computer offers to merge them. Anyone who has that link could import those stars, so treat it like a private note. Visitors who never use Sync keep their stars only in their own browser.
 
+## Watch (👁)
+Every bill card has a **👁 Watch** button directly to the right of the ★ Key star (the two stay side by side; on narrow cards they wrap together under the status badge). Watch is independent of the star: a bill can be watched without being key, and both can be on.
+- The **👁 Watch** tab, right after ★ Key bills, lists only watched bills (with a count). `?tab=watch` opens it directly.
+- Watched bills are private to each visitor, saved per session year in localStorage `mo-leg-watch-{year}` as `{add, del, ts}` (same shape as the stars), and synced through the same secret Gist under `sessions.{year}.watch`. The newest change wins for each bill; un-watching is saved in `del` with a timestamp, so removals sync. Older Gists without `watch` keep working and are not changed until something is watched. **Copy my key bills link** includes watched bills.
+- **Scorecard rule:** a bill counts on the scorecard if you marked it Supported or Opposed, unless it is watched but not a key bill. If a bill is both ★ Key and 👁 Watch, the key designation wins and it still counts. A roll call covering several bills is left out only if every bill on it is watch-only. Stars themselves never decided scoring (before this change every Supported/Opposed bill counted).
+
 ## Position (Supported / Opposed / Neutral)
 Each card has a **Position** dropdown under its bill number, with the options No position (the default), Supported, Opposed and Neutral. A card with a position also shows a small label next to the dropdown: “✓ Supported” (green), “✕ Opposed” (red) or “● Neutral” (indigo). The label spells out the word and adds a symbol, so it does not rely on color alone, and it has dark-mode colors.
 

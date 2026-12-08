@@ -32,13 +32,13 @@ function billTitle(id) { var b = billById(id); return b ? (tc(b.short_title) || 
 function scoreState() {
   var V = VOTES || { members: [], votes: [] };
   var motions = (V.scored_by_default && V.scored_by_default.length) ? V.scored_by_default : MOScorecard.DEFAULT_SCORED;
-  var scored = MOScorecard.scoredVotes(V.votes || [], POS, WT, { motions: motions });
+  var scored = MOScorecard.scoredVotes(V.votes || [], POS, WT, { motions: motions, excludeBill: window.scorecardExcluded });
   var results = MOScorecard.scoreMembers(V.members || [], scored);
   // bills that had a scoreable floor vote (whether or not a position is set)
   var cancelled = MOScorecard.undoReconsiderations(V.votes || []), bv = {};
   (V.votes || []).forEach(function (v) {
     if (v.kind === "procedural" || motions.indexOf(v.motion) < 0 || cancelled[v.id]) return;
-    (v.bills || []).forEach(function (b) { bv[b] = (bv[b] || 0) + 1; });
+    (v.bills || []).forEach(function (b) { if (window.scorecardExcluded && scorecardExcluded(b)) return; bv[b] = (bv[b] || 0) + 1; });
   });
   var billsScored = {};
   scored.forEach(function (s) { (s.v.bills || []).forEach(function (b) { billsScored[b] = 1; }); });
@@ -80,6 +80,7 @@ var SC_METHOD = '<b>How scores work.</b> Only bills you mark <b>Supported</b> or
   '<b>Score = weighted matches ÷ weighted Yes/No votes cast.</b> Absent and Present are listed but never count against anyone. ' +
   'Each bill has a weight from 1 to 5 (default 1); you can also give a single vote its own weight in a legislator’s detail view. ' +
   'Procedural votes (amendments, previous question, emergency clauses, journal approval) are not scored, and a vote that was reconsidered is replaced by the new vote. ' +
+  'A bill you marked <b>👁 Watch</b> is left out of the scorecard unless it is also a <b>★ Key</b> bill. ' +
   'Your positions and weights are private: saved in this browser and, if you use Sync my key bills, in your own secret Gist.';
 
 function wtSelect(key, cur, labelText, defLabel) {

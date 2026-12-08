@@ -36,6 +36,30 @@
     // (0 = override removed, back to the bill weight)
     var w = normW(s.weights);
     if (Object.keys(w).length) out.weights = w;
+    // watched bills (not key, not scored): {add: [...], del: [...], ts: {id: ms}}, same shape as stars
+    var wt = normList(s.watch);
+    if (wt.add.length || wt.del.length) out.watch = wt;
+    return out;
+  }
+
+  /* add/del/ts list, like the stars */
+  function normList(s) {
+    s = s || {};
+    var out = { add: [], del: [], ts: {} };
+    var seenA = {}, seenD = {};
+    (Array.isArray(s.add) ? s.add : []).forEach(function (id) {
+      id = String(id || "");
+      if (id && !seenA[id]) { out.add.push(id); seenA[id] = 1; }
+    });
+    (Array.isArray(s.del) ? s.del : []).forEach(function (id) {
+      id = String(id || "");
+      if (id && !seenA[id] && !seenD[id]) { out.del.push(id); seenD[id] = 1; }
+    });
+    var ts = s.ts && typeof s.ts === "object" ? s.ts : {};
+    out.add.concat(out.del).forEach(function (id) {
+      var n = +ts[id];
+      if (n) out.ts[id] = n;
+    });
     return out;
   }
 
@@ -99,13 +123,11 @@
 
   function inList(arr, id) { return (arr || []).indexOf(id) >= 0; }
 
-  /* Last-change wins per bill. When neither side has a timestamp (old
-     localStorage), take the union of adds; a deletion only sticks if the
-     other side did not also add that bill. */
-  function mergeKeys(a, b) {
-    var pa = a && a.positions, pb = b && b.positions;
-    var wa = a && a.weights, wb = b && b.weights;
-    a = norm(a); b = norm(b);
+  /* Last-change wins per bill for add/del lists (stars, watched bills). When neither side
+     has a timestamp (old localStorage), take the union of adds; a deletion only sticks if
+     the other side did not also add that bill. */
+  function mergeList(a0, b0) {
+    var a = normList(a0), b = normList(b0);
     var ids = {}, out = { add: [], del: [], ts: {} };
     a.add.concat(a.del, b.add, b.del).forEach(function (id) { ids[id] = 1; });
     Object.keys(ids).forEach(function (id) {
@@ -123,10 +145,24 @@
       else if (del) out.del.push(id);
       if (ts) out.ts[id] = ts;
     });
+    return out;
+  }
+
+  /* Last-change wins per bill. When neither side has a timestamp (old
+     localStorage), take the union of adds; a deletion only sticks if the
+     other side did not also add that bill. */
+  function mergeKeys(a, b) {
+    var pa = a && a.positions, pb = b && b.positions;
+    var wa = a && a.weights, wb = b && b.weights;
+    var ta = a && a.watch, tb = b && b.watch;
+    a = norm(a); b = norm(b);
+    var out = mergeList(a, b);
     var pm = mergePos(pa, pb);
     if (Object.keys(pm).length) out.positions = pm;
     var wm = mergeW(wa, wb);
     if (Object.keys(wm).length) out.weights = wm;
+    var tm = mergeList(ta, tb);
+    if (tm.add.length || tm.del.length) out.watch = tm;
     return out;
   }
 
@@ -401,6 +437,8 @@
     normPos: normPos,
     mergeW: mergeW,
     normW: normW,
+    mergeList: mergeList,
+    normList: normList,
     VOTE_PREFIX: VOTE_PREFIX,
     POS_VALUES: POS_VALUES,
     mergeAll: mergeAll,

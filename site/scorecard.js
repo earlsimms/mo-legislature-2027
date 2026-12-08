@@ -70,7 +70,8 @@
     return { w: w, override: false };
   }
 
-  /* Build the list of votes that count on the scorecard, with the visitor's position and weight on each. */
+  /* opts.excludeBill(billId) -> true for bills left out of the scorecard (watched but not key).
+     Build the list of votes that count on the scorecard, with the visitor's position and weight on each. */
   function scoredVotes(votes, positions, weights, opts) {
     opts = opts || {};
     var types = opts.motions || DEFAULT_SCORED;
@@ -81,9 +82,12 @@
       if (opts.chamber && v.chamber !== opts.chamber) return;
       if (types.indexOf(v.motion) < 0) return;
       if (cancelled[v.id]) return;
-      var pos = positionFor(v.bills, positions);
+      var bills = v.bills || [];
+      if (opts.excludeBill) bills = bills.filter(function (b) { return !opts.excludeBill(b); });
+      if ((v.bills || []).length && !bills.length) return; // every bill on this roll call is watch-only
+      var pos = positionFor(bills, positions);
       if (pos !== "supported" && pos !== "opposed") return;
-      var wt = weightFor(v, weights);
+      var wt = weightFor({ id: v.id, bills: bills }, weights);
       out.push({ v: v, pos: pos, w: wt.w, override: wt.override });
     });
     return out;
