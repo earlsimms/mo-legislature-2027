@@ -63,3 +63,31 @@ ok(!S.DESC.match(/gist_[a-z0-9]+/i), "no gist id in description");
 
 if (fails) { console.error(fails + " failed"); process.exit(1); }
 console.log("all unit tests passed");
+
+// ---- positions (Supported / Opposed / Neutral) stored in the same gist JSON ----
+const strip = o => { const c = JSON.parse(JSON.stringify(o)); if (c.positions && !Object.keys(c.positions).length) delete c.positions; return c; };
+eq(strip(S.mergeKeys({ add: ["SB1"] }, { del: ["SB1"] })).add, ["SB1"], "old gist without positions: stars unchanged");
+eq(S.norm({ add: ["HB1"] }).positions, undefined, "old gist: no positions key added");
+
+const L = { add: ["SB1"], positions: { SB1: { p: "supported", ts: 100 }, HB9: { p: "opposed", ts: 500 } } };
+const R = { positions: { SB1: { p: "opposed", ts: 200 }, HB9: { p: "neutral", ts: 300 }, SB7: { p: "neutral", ts: 50 } } };
+const m = S.mergeAll({ "2027": L }, { "2027": R })["2027"];
+eq(m.positions.SB1, { p: "opposed", ts: 200 }, "newer remote position wins");
+eq(m.positions.HB9, { p: "opposed", ts: 500 }, "newer local position wins");
+eq(m.positions.SB7, { p: "neutral", ts: 50 }, "remote-only position kept");
+eq(m.add, ["SB1"], "stars survive alongside positions");
+
+// clearing a position (back to no position) syncs if it is newer
+const cleared = S.mergePos({ SB1: { p: "supported", ts: 100 } }, { SB1: { p: "", ts: 400 } });
+eq(cleared.SB1, { p: "", ts: 400 }, "newer clear wins");
+eq(S.mergePos({ SB1: { p: "", ts: 100 } }, { SB1: { p: "neutral", ts: 400 } }).SB1.p, "neutral", "newer set after clear wins");
+// tie keeps local
+eq(S.mergePos({ SB1: { p: "supported", ts: 100 } }, { SB1: { p: "opposed", ts: 100 } }).SB1.p, "supported", "tie keeps local");
+// invalid values ignored
+eq(S.normPos({ SB1: { p: "maybe", ts: 1 } }).SB1.p, "", "invalid position treated as none");
+
+// hash backup round-trips positions
+const hs = S.decodeHash("#" + S.encodeHash({ "2027": { add: ["SB1"], positions: { SB1: { p: "supported", ts: 5 } } } }));
+eq(hs["2027"].positions.SB1, { p: "supported", ts: 5 }, "hash link carries positions");
+if (fails) { console.error(fails + " failed"); process.exit(1); }
+console.log("position tests passed");
