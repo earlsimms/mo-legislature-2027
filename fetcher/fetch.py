@@ -13,7 +13,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import house, senate, hearings, media, stages, summaries, digest, official_summaries
+from . import house, senate, hearings, media, stages, summaries, digest, official_summaries, votes
 from .http import get
 
 CT = ZoneInfo("America/Chicago")
@@ -331,6 +331,17 @@ def main():
         "sources": SOURCES,
         "bills": out,
     }
+    # ---- roll-call votes for the Scorecard tab (official journals / House roll-call PDFs)
+    try:
+        sponsors = []
+        for b in out:
+            sp = b.get("sponsor") or {}
+            if sp.get("name"):
+                sponsors.append((sp.get("chamber") or b["chamber"], sp["name"], sp.get("district", ""), sp.get("party", "")))
+        votes.update(year, sess, DATA, log, house_members=members, sponsors=sponsors)
+    except Exception as e:
+        log("votes", False, f"vote data not refreshed: {e}")
+
     # full copy (cache for next run) and compact copy for the page
     json.dump(data, open(os.path.join(DATA, "full.json"), "w"), separators=(",", ":"))
     keep = ("id", "type", "number", "chamber", "label", "bill_string", "short_title", "title", "sponsor", "cosponsors", "topics",
