@@ -44,6 +44,11 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*a, directory=str(SITE), **k)
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path.startswith("/data/predictions.json"):
+            # empty predictions for the fixture session (Predicted votes has its own tests)
+            body = json.dumps({"session_year": FIXTURE["config"]["session_year"], "bills": {}, "members": []}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path.startswith("/data/bills.json"):
             body = json.dumps(FIXTURE).encode()
             self.send_response(200)
