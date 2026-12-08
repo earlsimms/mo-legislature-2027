@@ -12,6 +12,14 @@ def _txt(el):
     return re.sub(r"\s+", " ", el.get_text(" ", strip=True)) if el else ""
 
 
+def _mid(sp):
+    """Senator id from a sponsor link ("past:" prefix for the archived-senator pages)."""
+    if not sp:
+        return ""
+    m = re.search(r"id=(\d+)", sp.get("href", ""), re.I)
+    return (("past:" if "PastSenators" in sp["href"] else "") + m.group(1)) if m else ""
+
+
 def bill_list(year, session, types, log):
     s = get(f"{BT}/Bills/BillList?year={year}&session={session}")
     soup = BeautifulSoup(s, "lxml")
@@ -28,7 +36,7 @@ def bill_list(year, session, types, log):
         sp = c.select_one(".bill-sponsor-handler a[href*='Senators/Member'], .bill-sponsor-handler a[href*='PastSenators']")
         hd = c.select_one(".bill-sponsor-handler a[href*='house.mo.gov']")
         out.append({"type": m.group(1), "number": int(m.group(2)), "billid": bid,
-                    "sponsor_last": _txt(sp), "sponsor_mid": (("past:" if "PastSenators" in sp["href"] else "") + re.search(r"id=(\d+)", sp["href"]).group(1)) if sp else "",
+                    "sponsor_last": _txt(sp), "sponsor_mid": _mid(sp),
                     "handler": _txt(hd), "title": _txt(c.select_one(".bill-title"))})
     log("senate_bill_list", bool(out), f"{len(out)} bills of types {','.join(types)}")
     return out
@@ -47,8 +55,18 @@ def senator(mid):
         party = re.search(r"\bParty .{0,60}?\b(Republican|Democrat\w*|Independent|Libertarian)\b", t)
         dist = re.search(r"\bDistrict District (\d+)", t) or re.search(r"Senatorial District (\d+)", t)
     name = re.search(r"Senator ([A-Z][\w.'\- ]+?) Party", t)
+    full = re.search(r"Senator ([A-Z][\w.'\- ]{2,40}?) represents District", t)
+    if full and (not name or len(full.group(1).split()) > len(name.group(1).split())):
+        name = full
+    if name and len(name.group(1).split()) == 1:
+        lastn = name.group(1)
+        f2 = re.search(r"(?:Senator|Sen\.)\s+((?:[A-Z][\w.'\-]*\s+){1,3})" + re.escape(lastn) + r"\b", t)
+        if f2:
+            name = re.match(r"(.*)", f2.group(1).strip() + " " + lastn)
+    if not name and past:
+        name = re.search(r"Senator ([^-]{2,40}?) - District \d+", t)
     return {"party": party.group(1) if party else "", "district": dist.group(1) if dist else "",
-            "name": name.group(1) if name else ""}
+            "name": name.group(1).strip() if name else ""}
 
 
 def senators(mids, log):

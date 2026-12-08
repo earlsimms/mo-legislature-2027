@@ -682,10 +682,13 @@ class Matcher:
         self.by_last = {}
         for m in self.ms:
             self.by_last.setdefault(_key(m["last"]), []).append(m)
+            bare = _key(re.sub(r"\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$", "", m["last"].strip(), flags=re.I))
+            if bare != _key(m["last"]):
+                self.by_last.setdefault(bare, []).append(m)
         self.speaker = None
 
     def find(self, raw):
-        s = (raw or "").replace("\u2019", "'").strip()
+        s = _norm_dist((raw or "").replace("\u2019", "'").strip())
         if re.fullmatch(r"(?i)mr\.?\s*speaker|madam\s*speaker", s):
             return self.speaker
         m = re.fullmatch(r"(.+?)\s*\(?\s*(\d{1,3})\s*\)?", s)
@@ -702,6 +705,9 @@ class Matcher:
                 return c[0]
             c = [x for x in self.ms if int(x["district"] or 0) == dist and _key(x["last"]).startswith(k[:6])]
             return c[0] if len(c) == 1 else None
+        if not cands and " " in s.strip():
+            # two-word last names printed in full ("Thompson Rehder" for Holly Thompson Rehder)
+            cands = [x for x in self.ms if _key(x.get("first", "") + x["last"]).endswith(k) and _key(x["last"]) and k.endswith(_key(x["last"]))]
         cur = [x for x in cands if x.get("current", True)]
         if len(cands) == 1:
             return cands[0]
@@ -796,10 +802,15 @@ def build_members(house, senate_, sponsors=None):
     return out
 
 
+def _norm_dist(s):
+    """"Brown (16th Dist.)" -> "Brown 16" (older Senate journals)."""
+    return re.sub(r"\(\s*(\d{1,3})(?:st|nd|rd|th)?\s*Dist\.?\s*\)", r"\1", s or "", flags=re.I).strip()
+
+
 def add_former(members, chamber, raw, sponsors):
     """A name in a journal that matches no current member (resigned, died, or the seat is now
     vacant). Use the bill sponsor list for full name / district / party when it is unambiguous."""
-    s = (raw or "").replace("\u2019", "'").strip()
+    s = _norm_dist((raw or "").replace("\u2019", "'").strip())
     m = re.fullmatch(r"(.+?)\s*\(?\s*(\d{1,3})\s*\)?", s)
     dist = m.group(2) if m else ""
     last = m.group(1) if m else s
@@ -834,12 +845,30 @@ def senate_journal_date(url, year):
         return "", day
 
 
+def _split_merged(raw, matcher):
+    """Two names the PDF text run together ("Brown (26th Dist.) Carter", "Thompson Rehder White")."""
+    s = _norm_dist(raw)
+    w = s.split()
+    for i in range(1, len(w)):
+        a, b = matcher.find(" ".join(w[:i])), matcher.find(" ".join(w[i:]))
+        if a and b and a is not b:
+            return [a, b]
+    return None
+
+
 def _vote_record(chamber, vid, date, lab, totals, names, matcher, members, sponsors, src, journal_url, journal_page, pdf_page, unmatched, jv_text=""):
     votes = {}
     for raw, code in names.items():
         m = matcher.find(raw)
         if m is None:
             if re.search(r"[a-z]{3,}\s+[a-z]{3,}\s+[a-z]{3,}", raw):  # sentence fragment, not a name
+                continue
+            if re.fullmatch(r"[\d\s.,]+", raw) or re.search(r"\d{4}|\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b", raw):
+                continue  # page number or date line, not a name
+            parts = _split_merged(raw, matcher)
+            if parts:
+                for pm in parts:
+                    votes[pm["id"]] = code
                 continue
             m = add_former(members, chamber, raw, sponsors)
             matcher.ms.append(m)
@@ -855,6 +884,12 @@ def _vote_record(chamber, vid, date, lab, totals, names, matcher, members, spons
             "journal_page": journal_page, "votes": votes}
 
 
+# Speaker of the House by year, used only when the roster has more than one member never named
+# in a roll call (the Speaker votes as "MR SPEAKER"). Past sessions only; current ones detect it.
+SPEAKER_HINTS = {2019: "Haahr", 2020: "Haahr", 2021: "Vescovo", 2022: "Vescovo", 2023: "Plocher",
+                 2024: "Plocher", 2025: "Patterson", 2026: "Patterson"}
+
+
 def house_records(year, session, rollcalls, journals, members, sponsors, unmatched):
     """rollcalls: {(day, rc): (parsed, url)}; journals: {day: [journal votes]}."""
     matcher = Matcher(members, "House")
@@ -866,6 +901,9 @@ def house_records(year, session, rollcalls, journals, members, sponsors, unmatch
             if mm:
                 named.add(mm["id"])
     never = [m for m in matcher.ms if m.get("current") and m["id"] not in named]
+    hint = SPEAKER_HINTS.get(int(year))
+    if hint and len(never) > 1:
+        never = [m for m in never if _key(m["last"]) == _key(hint)] or never
     if any("SPEAKER" in n.upper() for (rc, _u) in rollcalls.values() for n in rc["votes"]) and len(never) == 1:
         matcher.speaker = never[0]
         never[0]["speaker"] = True
@@ -987,10 +1025,13 @@ def senate_journal_list(year):
     return [u for u in urls if re.search(r"[RV]Day\d{6}", u, re.I) or key(u)[:2] not in dated]
 
 
-def update(year, session, data_dir, log, house_members=None, sponsors=None, refresh_last=2):
+def update(year, session, data_dir, log, house_members=None, sponsors=None, refresh_last=2,
+           senate_members=None, filename="votes.json"):
     """Refresh data/votes.json. Re-reads only new journal days plus the last `refresh_last` days
-    (journals are sometimes reposted with corrections), and keeps everything else from the last run."""
-    path = os.path.join(data_dir, "votes.json")
+    (journals are sometimes reposted with corrections), and keeps everything else from the last run.
+    Past sessions (fetcher/history.py) pass that year's rosters in senate_members / house_members
+    and write to their own file name."""
+    path = os.path.join(data_dir, filename)
     prev = None
     try:
         prev = json.load(open(path))
@@ -1011,7 +1052,7 @@ def update(year, session, data_dir, log, house_members=None, sponsors=None, refr
                            "district": str(int(d)), "party": _party(m.get("party"))})
     else:
         hm = house_roster(year, session, log)
-    sm = senate_roster(log, known_party)
+    sm = list(senate_members) if senate_members is not None else senate_roster(log, known_party)
     if not hm or not sm:
         # keep last run's roster for a chamber whose site was down
         hm = hm or [m for m in members_prev if m["chamber"] == "House" and m.get("current")]
