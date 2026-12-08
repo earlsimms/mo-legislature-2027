@@ -108,7 +108,31 @@ eq(mm.HB7, { w: 3, ts: 900 }, "newer local bill weight wins over older remote");
 eq(S.mergeW({ SB1: { w: 2, ts: 5 } }, { SB1: { w: 4, ts: 5 } }).SB1.w, 2, "tie keeps local");
 eq(S.normW({ SB1: { w: 9, ts: 1 }, SB2: { w: 0, ts: 1 }, "vote:x": { w: 0, ts: 1 }, SB3: { w: "3", ts: 1 }, SB4: "x" }),
   { "vote:x": { w: 0, ts: 1 }, SB3: { w: 3, ts: 1 } }, "invalid weights dropped (bill weights 1-5; only per-vote may be 0)");
-const hw = S.decodeHash("#" + S.encodeHash({ "2027": { add: [], weights: { SB1: { w: 3, ts: 7 }, "vote:S2027-005-002": { w: 2, ts: 8 } } } }));
-eq(hw["2027"].weights, { SB1: { w: 3, ts: 7 }, "vote:S2027-005-002": { w: 2, ts: 8 } }, "copy-link backup carries weights");
+const hwatch = S.decodeHash("#" + S.encodeHash({ "2027": { add: [], weights: { SB1: { w: 3, ts: 7 }, "vote:S2027-005-002": { w: 2, ts: 8 } } } }));
+eq(hwatch["2027"].weights, { SB1: { w: 3, ts: 7 }, "vote:S2027-005-002": { w: 2, ts: 8 } }, "copy-link backup carries weights");
 if (fails) { console.error(fails + " failed"); process.exit(1); }
 console.log("weight sync tests passed");
+
+// ---- watched bills: sessions.{year}.watch = {add, del, ts}, same rules as stars ----
+eq(S.norm({ add: ["HB1"], positions: { HB1: { p: "supported", ts: 1 } }, weights: { HB1: { w: 2, ts: 1 } } }).watch, undefined, "old gist (stars + positions + weights): no watch key added");
+const w1 = 1000, w2 = 2000, w3 = 3000;
+eq(S.mergeList({ add: ["HB5"], ts: { HB5: w1 } }, { del: ["HB5"], ts: { HB5: w2 } }), { add: [], del: ["HB5"], ts: { HB5: w2 } }, "watch: newer removal wins");
+eq(S.mergeList({ del: ["HB5"], ts: { HB5: w2 } }, { add: ["HB5"], ts: { HB5: w3 } }).add, ["HB5"], "watch: newer re-watch beats older removal");
+eq(S.mergeList({ add: ["HB1"] }, { add: ["HB2"] }).add.sort(), ["HB1", "HB2"], "watch: no timestamps -> union");
+const oldGistW = { "2027": { add: ["SB1"], del: [], ts: { SB1: 5 }, positions: { SB1: { p: "opposed", ts: 5 } } } };
+const localWatch = { "2027": { watch: { add: ["HB9"], del: [], ts: { HB9: 50 } } } };
+const mw1 = S.mergeAll(localWatch, oldGistW)["2027"];
+eq([mw1.add, mw1.positions.SB1.p, mw1.watch], [["SB1"], "opposed", { add: ["HB9"], del: [], ts: { HB9: 50 } }], "watch merges into an old-format gist; stars and positions kept");
+// removals sync both ways
+const A = { "2027": { watch: { add: ["HB1", "HB2"], del: [], ts: { HB1: w1, HB2: w1 } } } };
+const B = { "2027": { watch: { add: ["HB1"], del: ["HB2", "HB3"], ts: { HB1: w1, HB2: w2, HB3: w2 } }, add: ["SB5"] } };
+const mw2 = S.mergeAll(A, B)["2027"];
+eq([mw2.watch.add.sort(), mw2.watch.del.sort(), mw2.add], [["HB1"], ["HB2", "HB3"], ["SB5"]], "watch removal from the other computer syncs; stars separate");
+eq(S.mergeAll(B, A)["2027"].watch.del.sort(), ["HB2", "HB3"], "watch removal syncs in either order");
+// watch and stars are independent for the same bill
+const ind = S.mergeAll({ "2027": { add: ["HB7"], ts: { HB7: w1 } } }, { "2027": { watch: { del: ["HB7"], ts: { HB7: w2 } } } })["2027"];
+eq([ind.add, ind.watch.del], [["HB7"], ["HB7"]], "a bill can be key but not watched (independent lists)");
+const hwatch2 = S.decodeHash("#" + S.encodeHash({ "2027": { add: ["SB1"], watch: { add: ["HB9"], del: ["HB4"], ts: { HB9: 7, HB4: 8 } } } }));
+eq(hwatch2["2027"].watch, { add: ["HB9"], del: ["HB4"], ts: { HB9: 7, HB4: 8 } }, "copy-link backup carries watched bills (and removals)");
+if (fails) { console.error(fails + " failed"); process.exit(1); }
+console.log("watch sync tests passed");
