@@ -29,6 +29,36 @@
       var n = +ts[id];
       if (n) out.ts[id] = n;
     });
+    // positions: {billId: {p: "supported"|"opposed"|"neutral"|"", ts}}  ("" = cleared back to no position)
+    var pos = normPos(s.positions);
+    if (Object.keys(pos).length) out.positions = pos;
+    return out;
+  }
+
+  var POS_VALUES = ["supported", "opposed", "neutral"];
+  function normPos(p) {
+    var out = {};
+    if (!p || typeof p !== "object") return out;
+    Object.keys(p).forEach(function (id) {
+      var v = p[id];
+      if (!id || !v || typeof v !== "object") return;
+      var val = POS_VALUES.indexOf(v.p) >= 0 ? v.p : "";
+      out[id] = { p: val, ts: +v.ts || 0 };
+    });
+    return out;
+  }
+
+  /* Last change wins per bill. Ties keep "a" (the local copy). */
+  function mergePos(a, b) {
+    a = normPos(a); b = normPos(b);
+    var out = {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function (id) {
+      if (out[id]) return;
+      var x = a[id], y = b[id];
+      if (!x) out[id] = y;
+      else if (!y) out[id] = x;
+      else out[id] = (y.ts > x.ts) ? y : x;
+    });
     return out;
   }
 
@@ -38,6 +68,7 @@
      localStorage), take the union of adds; a deletion only sticks if the
      other side did not also add that bill. */
   function mergeKeys(a, b) {
+    var pa = a && a.positions, pb = b && b.positions;
     a = norm(a); b = norm(b);
     var ids = {}, out = { add: [], del: [], ts: {} };
     a.add.concat(a.del, b.add, b.del).forEach(function (id) { ids[id] = 1; });
@@ -56,6 +87,8 @@
       else if (del) out.del.push(id);
       if (ts) out.ts[id] = ts;
     });
+    var pm = mergePos(pa, pb);
+    if (Object.keys(pm).length) out.positions = pm;
     return out;
   }
 
@@ -259,7 +292,9 @@
   function mergeAll(a, b) {
     var years = {}, out = {};
     Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (y) { years[y] = 1; });
-    Object.keys(years).forEach(function (y) { out[y] = mergeKeys(a[y], b[y]); });
+    Object.keys(years).forEach(function (y) {
+      out[y] = mergeKeys(a[y], b[y]); // also merges positions (last change wins)
+    });
     return out;
   }
 
@@ -324,6 +359,9 @@
     HASH_PREFIX: HASH_PREFIX,
     norm: norm,
     mergeKeys: mergeKeys,
+    mergePos: mergePos,
+    normPos: normPos,
+    POS_VALUES: POS_VALUES,
     mergeAll: mergeAll,
     encodeHash: encodeHash,
     decodeHash: decodeHash,

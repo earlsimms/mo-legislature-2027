@@ -46,6 +46,13 @@ If you don’t see a Gists permission, use a [classic token](https://github.com/
 
 Without a token, **Copy my key bills link** puts your stars in the URL hash. Opening the link on another computer offers to merge them. Anyone who has that link could import those stars, so treat it like a private note. Visitors who never use Sync keep their stars only in their own browser.
 
+## Position (Supported / Opposed / Neutral)
+Each card has a **Position** dropdown under its bill number, with the options No position (the default), Supported, Opposed and Neutral. A card with a position also shows a small label next to the dropdown: “✓ Supported” (green), “✕ Opposed” (red) or “● Neutral” (indigo). The label spells out the word and adds a symbol, so it does not rely on color alone, and it has dark-mode colors.
+
+The **Position** filter in the controls row (All positions / Supported / Opposed / Neutral / No position) works together with the tabs (including New bills and Key bills), search and the other filters.
+
+Positions are private to each user, like the stars. They are saved in that browser (localStorage `mo-leg-pos-{year}`, one list per session). If you connect **Sync my key bills**, they go into the same secret Gist file as the stars, under `sessions.{year}.positions`, for example `{"HB31": {"p": "supported", "ts": 1733600000000}}`. Setting a position back to No position is saved as `{"p": "", "ts": …}`, so the removal syncs too. When two copies disagree, the newest change wins for each bill; if the timestamps are equal, the copy in this browser is kept. Existing Gists that only have stars keep working, and an empty `positions` entry is not written. **Copy my key bills link** also includes positions.
+
 ## Official bill summaries (every card)
 Each card shows the chamber's own published summary for the bill's most current version, labeled with that version
 (Introduced, Committee, Perfected, Senate Substitute, Truly Agreed and Finally Passed, …). Text is not rewritten.
