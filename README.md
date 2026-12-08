@@ -7,10 +7,10 @@ A card dashboard of every House and Senate bill and joint resolution, built like
 | Path | What it does |
 |---|---|
 | `config.json` | Session year/code, default key bills, Grok model. Set to 2027 with a 2026 `fallback`: the page shows 2026 (PREVIEW banner) until the first 2027 bills are posted, then switches to 2027 by itself and the banner goes away. |
-| `fetcher/` | Python fetcher. `python3 -m fetcher.fetch` writes `site/data/bills.json` (page), `full.json` (cache + "changed" baseline), `digest.html` / `digest.md`, `summaries.json`. |
+| `fetcher/` | Python fetcher. `python3 -m fetcher.fetch` writes `site/data/bills.json` (page), `votes.json` (scorecard roll calls), `full.json` (cache + "changed" baseline), `digest.html` / `digest.md`, `summaries.json`. |
 | `site/template.html` → `build_page.py` → `site/index.html` | The page; `build_page.py` inlines the logo as a data URI. |
 | `.github/workflows/update.yml` | Hourly January–May, hourly 7 AM–9 PM Central in December, plus on push and manual run. Deploys to the `gh-pages` branch. |
-| `tests/` | Offline parser tests using archived (March 2025) copies of the official hearing pages. |
+| `tests/` | Offline parser tests (archived hearing pages), key-sync / position / scorecard tests (`node tests/test_key_sync.js`, `node tests/test_scorecard.js`, `python3 tests/test_scorecard_ui.py`, …) using fixed data and a mocked GitHub Gist API. |
 
 Run locally: `pip install beautifulsoup4 lxml curl_cffi pymupdf`, then
 `python3 -m fetcher.fetch && python3 build_page.py && cd site && python3 -m http.server` → http://localhost:8000
@@ -78,7 +78,22 @@ The **New bills** tab shows bills filed or prefiled in the last 48 hours, newest
 - If a bill has no official filed date, the tab falls back to `first_seen`, a timestamp saved in `data/full.json` on gh-pages and carried forward each run. It is only set for bills that appear after the session already has a saved baseline, so the first run (or a session switch) never marks every existing bill as new.
 - Empty state: "No new bills in the last 48 hours."
 
+## Scorecard tab (legislator scores from your positions)
+The **📊 Scorecard** tab scores every legislator on recorded floor votes, using **your own** Supported/Opposed positions and weights. It recalculates instantly when you change a position or weight, and whenever a new run adds votes.
+- **What counts:** only bills you mark Supported or Opposed, and only these floor votes (`scored_by_default` in `data/votes.json`): perfection, third reading (incl. conference version), final passage, conference committee reports, Senate/House changes adopted, adoption (resolutions), veto overrides. Amendments, previous question, emergency clauses, quorum calls, journal approval and other procedural votes are not scored. A vote that was successfully reconsidered is dropped (the new vote replaces it). A single roll call on several bills you gave different positions is skipped.
+- **Score** = weighted matches ÷ weighted Yes/No votes cast. A Yes on a Supported bill or a No on an Opposed bill is a match. Absent and Present are shown separately and never count against the member. Members are scored only on votes in their own chamber.
+- **Weights:** each bill has a weight 1–5 (default 1), set on the bill card next to Position (appears once the bill is Supported/Opposed) or in the Scorecard tab's "Bills with floor votes" list. In a legislator's detail view each vote has its own weight dropdown ("Bill weight (n)" or 1–5) to override one vote. If a roll call covers several bills, the largest bill weight applies.
+- **Private and synced:** weights are saved in localStorage `mo-leg-wt-{year}` and in the same secret Gist as stars and positions under `sessions.{year}.weights`, e.g. `{"HB31": {"w": 3, "ts": …}, "vote:H2027-012-004": {"w": 5, "ts": …}}`. Removing a per-vote override is saved as `w: 0` and a bill weight reset is saved as `w: 1`, so removals sync. Newest change wins per key; older Gists without weights keep working. **Copy my key bills link** includes weights.
+- **Views:** member list with chamber, party, search and sort filters, **Download CSV**, and **Print all scorecards** (one Missouri Strategies-branded page per legislator). Clicking a member shows every scored vote (bill, stage/motion, date, their vote, match/miss, weight, journal page and House roll-call PDF), with **Print scorecard** and a per-member CSV.
+
+### Vote data (`fetcher/votes.py` → `site/data/votes.json`)
+- **House:** each roll-call PDF `documents.house.mo.gov/billtracking/bills{code}/rollcalls/{day}.{n}.pdf` (member votes, bill, calendar stage, motion) plus the House journal PDF `.../jrnpdf/jrn{day}.pdf` (journal page and "adopted" vs "finally passed" wording). Members from `{code}-MemberList.xml`.
+- **Senate:** the daily journal PDFs listed on `senate.mo.gov/journallist/` (roll calls with each senator's vote, motion text, journal page). Members from `senate.mo.gov/Senators/`.
+- Every roll call's member votes are checked against the printed totals. Runs are incremental: only new journal days plus the last 2 days (journals get corrected) are read; the rest is carried forward from gh-pages. A new session starts a fresh file.
+- Members who left mid-session stay on the scorecard as "former" members. Duplicate last names are told apart by the district printed in the roll call.
+
 ## Known limits
 - Party is blank for a few House sponsors who are no longer in the House member list (for example, a member who left mid-term).
 - "Changed today" compares with the previous fetch, so the first run after a reset shows no badges.
+- Scorecard: Senate vote ids are the journal day + order of the roll call in that journal, so if the Senate reposts a journal with a roll call added or removed, a per-vote weight override on that day could move to a neighboring vote. Stage/motion labels come from the official text and can be generic for unusual motions.
 - House archive video can't be deep-linked to a specific day (the Sliq archive loads by script), so cards link to the archive index.

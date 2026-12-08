@@ -27,20 +27,38 @@ for acts, want in [
 src = (ROOT / "fetcher" / "fetch.py").read_text()
 check('elif prev_bills:\n            b["first_seen"] = now.isoformat' in src, "first_seen only for bills new to an existing baseline")
 
-# 3. browser
+# 3. browser, with fixed data (not the live bills file): 8 House bills prefiled Dec 7 (HB 416-423),
+#    18 bills filed Dec 4 (HB 31-40, SB 1-8) and 5 older ones filed Dec 1.
 from playwright.sync_api import sync_playwright
-SITE = Path(os.environ.get("SITE_DIR", "/tmp/newtab/site"))
+import copy
+import test_key_sync_ui as base
+SITE = ROOT / "site"
+FIX = copy.deepcopy(base.FIXTURE)
+_tpl = FIX["bills"][0]
+def _bill(t, n, day):
+    ch = "House" if t.startswith("H") else "Senate"
+    return dict(_tpl, id=f"{t}{n}", type=t, number=n, chamber=ch, label=f"{t} {n}", title=f"Test bill {t} {n}",
+                short_title=f"Test bill {t} {n}", filed_date=day, filed_kind="Prefiled",
+                sponsor=dict(_tpl["sponsor"], chamber=ch))
+FIX["bills"] = ([_bill("HB", n, "2026-12-07") for n in range(416, 424)] +
+                [_bill("HB", n, "2026-12-04") for n in range(31, 41)] + [_bill("SB", n, "2026-12-04") for n in range(1, 9)] +
+                [_bill("HB", n, "2026-12-01") for n in range(1, 6)])
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=str(SITE), **k)
     def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path.startswith("/data/votes.json"):
+            body = json.dumps({"session_year": 2027, "members": [], "votes": []}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body); return
+        return super().do_GET()
 srv = socketserver.TCPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 U = f"http://127.0.0.1:{srv.server_address[1]}/"
 
 def run(clock_iso, mutate=None, label=""):
-    data = json.loads((SITE / "data" / "bills.json").read_text())
+    data = copy.deepcopy(FIX)
     if mutate: mutate(data)
     with sync_playwright() as p:
-        br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        br = p.chromium.launch(executable_path=base.CHROME, args=["--no-sandbox"])
         ctx = br.new_context(viewport={"width": 1440, "height": 1400}, timezone_id="America/Chicago")
         ctx.clock.install(time=clock_iso)
         pg = ctx.new_page()
