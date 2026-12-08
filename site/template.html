@@ -164,6 +164,51 @@ html.dark .scb{background:#334155}html.dark .r-match{color:#4ade80}html.dark .r-
  .scpage{break-after:page}.scpage .scbrand{display:flex}
 }
 #printsc[hidden]{display:none}
+/* Predicted votes */
+.pvrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:5px 8px}
+.pvlab{font-weight:700;color:var(--navy)}.pvch b{font-weight:700}.pvsec{color:var(--mute)}.pvmut{color:var(--mute);font-size:11.5px}
+.pvbtn{margin-left:auto;border:1px solid #94a3b8;background:#fff;color:#0b3d6b;border-radius:12px;padding:2px 10px;cursor:pointer;font-weight:600;font-size:12px;white-space:nowrap}
+.pvdlg{border:0;border-radius:10px;padding:0;width:min(1100px,calc(100% - 24px));max-width:none;box-shadow:0 10px 40px #0006;color:var(--ink);background:var(--card)}
+.pvdlg::backdrop{background:#0008}
+.pvbox{padding:14px 16px 16px;max-height:88vh;overflow:auto}
+.pvhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:4px solid var(--red);padding-bottom:8px;margin-bottom:10px}
+.pvkick{font:600 12px Georgia,serif;letter-spacing:2px;color:var(--navy);text-transform:uppercase}.pvhead h2{margin:2px 0;font-size:18px}
+.pvx{border:1px solid #94a3b8;background:#fff;color:#111;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px;flex:none}
+.pvtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.pvtabs button{border:1px solid #ccc;background:#fff;color:#111;border-radius:16px;padding:5px 12px;cursor:pointer;font-weight:600}
+.pvtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.pvnext{font-size:10.5px;font-weight:700;background:#fde68a;color:#78350f;border-radius:8px;padding:1px 6px;margin-left:4px}
+.pvsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}.pvbig b{display:block;font-size:24px;color:var(--navy)}.pvbig span{font-size:12px;color:var(--mute)}
+.pvbar{display:flex;height:14px;border-radius:7px;overflow:hidden;flex:1 1 260px;min-width:200px;background:#e5e7eb}.pvbar i{display:block;height:100%}
+.lyes{background:#15803d}.nyes{background:#86efac}.tu{background:#facc15}.nno{background:#fca5a5}.lno{background:#b91c1c}
+.pvkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute);width:100%}.pvkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pvnotes{font-size:12.5px;background:#eef2ff;border:1px dashed #6366f1;border-radius:4px;padding:5px 8px;margin-bottom:8px}
+.pvctl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.pvctl input,.pvctl select{padding:6px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#111}.pvctl input{flex:1;min-width:180px}
+.pvcount{font-size:12px;color:var(--mute);margin:2px 0 4px}
+.pvwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pvtable{border-collapse:collapse;width:100%;font-size:13px}.pvtable th{text-align:left;padding:0;border-bottom:2px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap}
+.pvtable th:last-child{padding:7px 8px}.pvsort{background:none;border:0;padding:7px 8px;font:600 12px system-ui;color:var(--mute);cursor:pointer;white-space:nowrap}
+.pvtable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.pvtable tr.R td:first-child{box-shadow:inset 4px 0 var(--r)}.pvtable tr.D td:first-child{box-shadow:inset 4px 0 var(--d)}
+.pvname{font-weight:600;white-space:nowrap}.pvnew{font-size:10.5px;font-weight:700;background:#e0e7ff;color:#3730a3;border-radius:8px;padding:0 6px}
+.pvpill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.pvpill.l4{background:#dcfce7;color:#14532d}.pvpill.l3{background:#ecfccb;color:#365314}.pvpill.l2{background:#fef9c3;color:#713f12}.pvpill.l1{background:#ffedd5;color:#7c2d12}.pvpill.l0{background:#fee2e2;color:#7f1d1d}
+.pvpct{display:block;font-size:11px;color:var(--mute);margin-top:2px}.pvwhy{font-size:12px;color:#374151;min-width:240px}.pvwhy div+div{margin-top:2px}
+.pvempty{padding:16px;color:var(--mute)}
+.pvhow{margin-top:12px;font-size:12.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--navy);border-radius:6px;padding:8px 10px;box-shadow:0 1px 2px #0002}.pvhow summary{cursor:pointer;font-weight:700;color:var(--navy)}.pvhow p{margin:8px 0 0}
+.pvtag{font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 6px;white-space:nowrap}.pvtag.k{background:#fdba74;color:#7c2d12}.pvtag.w{background:#bae6fd;color:#0c4a6e}
+#predv{padding:4px 16px 16px}#predv[hidden]{display:none}
+html.dark .pvrow{background:#1e1b4b;border-color:#4338ca}html.dark .pvlab{color:#c7d2fe}html.dark .pvbtn,html.dark .pvx,html.dark .pvtabs button,html.dark .pvctl input,html.dark .pvctl select{background:#1a212b;color:#e5e7eb;border-color:#475569}
+html.dark .pvtabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}html.dark .pvkick,html.dark .pvbig b,html.dark .pvhow summary{color:#93c5fd}
+html.dark .pvbar{background:#334155}html.dark .pvnotes{background:#1e1b4b;border-color:#818cf8}html.dark .pvwhy{color:#cbd5e1}html.dark .pvnew{background:#312e81;color:#c7d2fe}
+html.dark .pvpill.l4{background:#052e1a;color:#86efac}html.dark .pvpill.l3{background:#1a2e05;color:#bef264}html.dark .pvpill.l2{background:#422006;color:#fde68a}html.dark .pvpill.l1{background:#431407;color:#fdba74}html.dark .pvpill.l0{background:#450a0a;color:#fecaca}
+.pvpd{display:none;font-size:11px;font-weight:400;color:var(--mute)}
+@media(max-width:600px){#predv{padding-left:10px;padding-right:10px}.pvbox{padding:10px}.pvdlg{width:calc(100% - 12px)}.pvhead h2{font-size:16px}.pvctl select{flex:1 1 45%}.pvbig b{font-size:20px}
+ .pvtable thead{display:none}.pvtable tbody tr{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line)}
+ .pvtable td{border:0;padding:0}.pvtable td:nth-child(2),.pvtable td:nth-child(3){display:none}.pvtable td.pvwhy{grid-column:1/-1;min-width:0}
+ .pvtable tr.R{box-shadow:inset 4px 0 var(--r)}.pvtable tr.D{box-shadow:inset 4px 0 var(--d)}.pvtable tr.R td:first-child,.pvtable tr.D td:first-child{box-shadow:none}
+ .pvname{white-space:normal}.pvpd{display:block}.pvtable td:nth-child(4){text-align:right}
+ .pvlist{min-width:0}}
+@media print{.pvdlg,.pvrow{display:none!important}}
+
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -219,11 +264,13 @@ html.dark .scb{background:#334155}html.dark .r-match{color:#4ade80}html.dark .r-
 <section id="grid"></section><button id="more">Show more bills</button>
 <section id="cal"></section>
 <section id="score" hidden></section>
+<section id="predv" hidden></section>
 <section id="printsc" hidden></section>
 <section id="sources"></section>
 <script src="key-sync.js"></script>
 <script src="scorecard.js"></script>
 <script src="scorecard-ui.js"></script>
+<script src="predict-ui.js"></script>
 <script>
 var OPEN={},FULL=null,FULLP=null,D,KEYS,TAB=((location.search.match(/tab=(\w+)/)||[])[1])||"key",SHOWN=120,CFG;
 var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -298,6 +345,7 @@ function card(b){var k=isKey(b),h='<div class="bill '+(b.sponsor&&b.sponsor.part
    (b.sum_url?'<a href="'+esc(b.sum_url)+'" target="_blank" rel="noopener">'+(b.chamber==="House"?"Official summary (PDF)":"Summary on senate.mo.gov")+'</a>':"")+'</div></div>'}
  else h+='<div class="meta" style="opacity:.75">No official summary posted yet.</div>';
  if((b.topics||[]).length)h+='<div class="chips">'+b.topics.slice(0,4).map(function(t){return'<button class="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join("")+(b.topics.length>4?'<span class="chip" style="cursor:default">+'+(b.topics.length-4)+'</span>':"")+'</div>';
+ if(window.predRow)h+=predRow(b);
  h+='<div class="links">'+(b.text_url?'<a href="'+esc(b.text_url)+'" target="_blank" rel="noopener">📄 Bill text'+(b.text_version?" ("+esc(b.text_version)+")":"")+'</a>':"")+'<a href="'+esc(b.url)+'" target="_blank" rel="noopener">🏛 Official page</a>';
  (b.recordings||[]).forEach(function(r){h+='<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+(r.kind==="audio"?"🎧 ":"▶ ")+esc(r.label)+(r.kind==="audio"?", "+esc(fd(r.date)):"")+'</a>'});
  return h+'</div></div>'}
@@ -315,7 +363,9 @@ function filtered(){var q=document.getElementById("q").value.trim().toLowerCase(
   if(q){var hay=(b.label+" "+b.id+" "+(b.bill_string||"")+" "+(b.short_title||"")+" "+b.title+" "+((b.sponsor||{}).name||"")+" "+(b.topics||[]).join(" ")+" "+(b.committee||"")).toLowerCase();if(hay.indexOf(q)<0&&hay.replace(/\s/g,"").indexOf(qn)<0)return false}return true});
  var s=srt.value;if(TAB==="new"&&s==="num")r.sort(function(a,b){return newSortKey(b).localeCompare(newSortKey(a))||(b.number-a.number)});else if(s==="recent")r.sort(function(a,b){return((b.last_action||{}).date||"").localeCompare((a.last_action||{}).date||"")});else if(s==="stage")r.sort(function(a,b){return b.stage-a.stage||((b.last_action||{}).date||"").localeCompare((a.last_action||{}).date||"")});
  return r}
-function render(keep){var cal=document.getElementById("cal"),g=document.getElementById("grid"),c=document.getElementById("controls"),sc=document.getElementById("score");
+function render(keep){var cal=document.getElementById("cal"),g=document.getElementById("grid"),c=document.getElementById("controls"),sc=document.getElementById("score"),pv=document.getElementById("predv");
+ if(TAB==="pred"){g.style.display="none";g.innerHTML="";c.style.display="none";more.style.display="none";cal.style.display="none";sc.hidden=true;sc.innerHTML="";document.getElementById("count").textContent="";document.getElementById("note").textContent="";pv.hidden=false;if(window.renderPredTab)renderPredTab(pv);return}
+ pv.hidden=true;pv.innerHTML="";
  if(TAB==="score"){g.style.display="none";g.innerHTML="";c.style.display="none";more.style.display="none";cal.style.display="none";document.getElementById("count").textContent="";document.getElementById("note").textContent="";sc.hidden=false;renderScore(sc);return}
  sc.hidden=true;sc.innerHTML="";
  if(TAB==="cal"){g.style.display="none";c.style.display="none";more.style.display="none";document.getElementById("count").textContent="";document.getElementById("note").textContent="";cal.style.display="block";calendar();return}
@@ -336,7 +386,7 @@ function calendar(){var cal=document.getElementById("cal"),hs=D.hearings||[],key
   h+='</div>'});
  cal.innerHTML=h}
 function tabs(){var n={key:0,watch:0,new:0,house:0,senate:0,jr:0,moving:0};D.bills.forEach(function(b){if(isKey(b))n.key++;if(isWatch(b))n.watch++;if(isNewBill(b))n.new++;if(/JR$/.test(b.type))n.jr++;else if(b.chamber==="House")n.house++;else n.senate++;if(b.moving)n.moving++});
- var hc=(D.hearings||[]).length;var T=[["key","★ Key bills",n.key],["watch","👁 Watch",n.watch],["new","New bills",n.new],["house","House bills",n.house],["senate","Senate bills",n.senate],["jr","Joint resolutions",n.jr],["moving","Moving this week",n.moving],["cal","Hearings calendar",hc],["score","📊 Scorecard",scoreTabCount()]];
+ var hc=(D.hearings||[]).length;var T=[["key","★ Key bills",n.key],["watch","👁 Watch",n.watch],["new","New bills",n.new],["house","House bills",n.house],["senate","Senate bills",n.senate],["jr","Joint resolutions",n.jr],["moving","Moving this week",n.moving],["cal","Hearings calendar",hc],["score","📊 Scorecard",scoreTabCount()],["pred","🔮 Predictions",window.predTabCount?predTabCount():0]];
  document.getElementById("tabs").innerHTML=T.map(function(t){return'<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+'<span class="n">'+t[2].toLocaleString()+'</span></button>'}).join("")}
 function opts(id,vals){var el=document.getElementById(id),first=el.options[0].outerHTML;el.innerHTML=first+vals.map(function(v){return'<option>'+esc(v)+'</option>'}).join("")}
 function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();WT=loadWt();WATCH=loadWatch();
@@ -350,8 +400,8 @@ function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();WT=loadWt();WATC
  var u=function(f){var s={};B.forEach(function(b){[].concat(f(b)).forEach(function(v){if(v)s[v]=1})});return Object.keys(s).sort()};
  opts("fsp",u(function(b){return(b.sponsor||{}).name}));opts("fcm",u(function(b){return b.committee}));opts("ftp",u(function(b){return b.topics||[]}));opts("fst",u(function(b){return b.status}));
  var op=(location.search.match(/open=([A-Z]+\d+)/)||[])[1];if(op&&!OPEN[op]){OPEN[op]=1;FULLP=fetch("data/summaries-full.json?"+d.generated).then(function(r){return r.json()});FULLP.then(function(j){FULL=j;render(true)})}
- tabs();render();setupKeySync();loadVotes(d.generated);
- document.getElementById("sources").innerHTML='<h3 style="margin:6px 0">Data sources</h3><table><tr><th>Source</th><th>Status</th><th>Detail</th><th>Checked</th></tr>'+d.sources.map(function(s){return'<tr><td>'+esc(s.name.replace(/_/g," "))+'</td><td class="'+(s.ok?"ok":"fail")+'">'+(s.ok?"OK":"Failed")+'</td><td>'+esc(s.detail)+'</td><td>'+esc(ct(s.at))+'</td></tr>'}).join("")+'</table><p>Bill data comes from the official <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House</a> XML downloads and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> bill tracking pages. Scorecard votes come from the official House roll calls and journals and the Senate journals. Key bills, positions and scorecard weights are saved in this browser (and, if you connect under Sync my key bills, in a secret Gist only you can see). The default list is set in config.json.</p>'}
+ tabs();render();setupKeySync();loadVotes(d.generated);if(window.loadPredictions)loadPredictions(d.generated);
+ document.getElementById("sources").innerHTML='<h3 style="margin:6px 0">Data sources</h3><table><tr><th>Source</th><th>Status</th><th>Detail</th><th>Checked</th></tr>'+d.sources.map(function(s){return'<tr><td>'+esc(s.name.replace(/_/g," "))+'</td><td class="'+(s.ok?"ok":"fail")+'">'+(s.ok?"OK":"Failed")+'</td><td>'+esc(s.detail)+'</td><td>'+esc(ct(s.at))+'</td></tr>'}).join("")+'</table><p>Bill data comes from the official <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House</a> XML downloads and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> bill tracking pages. Scorecard votes and predicted votes come from the official House roll calls and journals and the Senate journals (past sessions back to 2021 for predictions). Key bills, positions and scorecard weights are saved in this browser (and, if you connect under Sync my key bills, in a secret Gist only you can see). The default list is set in config.json.</p>'}
 
 function collectKeySessions(){
  var out={},cur=String(CFG.session_year);out[cur]=MOKeySync.norm(KEYS);out[cur].positions=MOKeySync.normPos(POS);
