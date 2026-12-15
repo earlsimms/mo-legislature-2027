@@ -1,5 +1,8 @@
 """Inline the Missouri Strategies logo into site/index.html (no external image requests).
-The logo is stored as base64 text (branding/missouri-strategies-logo.jpg.b64) so the repo has no binary files."""
+The logo is stored as base64 text (branding/missouri-strategies-logo.jpg.b64) so the repo has no binary files.
+The tab icon (favicon) is the Missouri Strategies logo cropped to its state-and-Capitol mark; the icon files are also
+kept as base64 text (branding/favicon/*.b64) and written into site/ here: favicon.ico (16/32/48), favicon-32.png,
+apple-touch-icon.png (180), favicon-192.png and favicon-512.png."""
 import base64, os
 R = os.path.dirname(os.path.abspath(__file__))
 b64 = os.path.join(R, "branding", "missouri-strategies-logo.jpg.b64")
@@ -9,3 +12,10 @@ uri = "data:image/jpeg;base64," + data
 t = open(os.path.join(R, "site", "template.html")).read().replace("__LOGO__", uri)
 open(os.path.join(R, "site", "index.html"), "w").write(t)
 print("site/index.html", len(t), "bytes")
+
+# Tab icons (Missouri Strategies mark), decoded from base64 text into the deployed site folder.
+for name in ("favicon.ico", "favicon-32.png", "apple-touch-icon.png", "favicon-192.png", "favicon-512.png"):
+    src = os.path.join(R, "branding", "favicon", name + ".b64")
+    with open(os.path.join(R, "site", name), "wb") as fh:
+        fh.write(base64.b64decode(open(src).read()))
+print("site favicons written")

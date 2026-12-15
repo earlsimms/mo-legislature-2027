@@ -47,7 +47,7 @@ def build(data, out_html, out_md, hours=24):
         f"<td>{e(fdate(b.get('last_action',{}).get('date','')))}: {e(b.get('last_action',{}).get('text',''))}</td></tr>" for b in changed) or "<tr><td colspan=4>No changes on key bills.</td></tr>"
     hrs = "".join(f"<li>{e(fdate(h['date']))} {e(h['time'])} — {e(h['chamber'])} {e(h['committee'])} ({e(h['room'])}): "
                   + ", ".join(e(b["label"]) for b in ks) + "</li>" for h, ks in upcoming) or "<li>None scheduled.</li>"
-    doc = f"""<!doctype html><html><body style="font:14px Arial,sans-serif;color:#111;max-width:760px">
+    doc = f"""<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png"><title>Key bill digest | Missouri Strategies</title></head><body style="font:14px Arial,sans-serif;color:#111;max-width:760px">
 <div style="background:#0b3d6b;border-bottom:4px solid #a51c36;color:#fff;padding:10px 14px"><div style="font:600 11px Georgia,serif;letter-spacing:3px">MISSOURI STRATEGIES</div><b style="font-size:17px">Key bill digest</b><div style="font-size:12px">{e(stamp)}</div></div>
 <h3>Changed in the last {hours} hours ({len(changed)})</h3>
 <table cellpadding=6 style="border-collapse:collapse;width:100%" border=1><tr style="background:#f3f4f6"><th>Bill</th><th>Title</th><th>Status</th><th>Last action</th></tr>{rows}</table>
