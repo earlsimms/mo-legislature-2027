@@ -321,6 +321,8 @@ def pages(cfg):
 <p>Like most websites, the hosting provider may keep standard server logs (such as IP address and browser type) to deliver and protect the site.</p>
 <h2>Bill data</h2>
 <p>Bill information comes from the official Missouri House of Representatives and Missouri Senate websites. Links to those sites are governed by their own policies.</p>
+<h2>Children's privacy</h2>
+<p>This site is meant for a general audience and is not directed to children under 13. We do not knowingly collect personal information from children under 13. The feedback form asks only for a suggestion and, if you choose, a name and email. If you believe a child under 13 has sent us personal information, please tell us through the Give feedback form and we will delete it.</p>
 <h2>Contact</h2>
 <p>Questions about this page: see the <a href="about.html#contact">About page</a>.</p>
 """
