@@ -274,6 +274,13 @@ html.dark .exportmenu button{border-color:#93c5fd}
 html.dark .tdiff-add{background:#14532d;color:#bbf7d0}
 html.dark .tdiff-del{background:#7f1d1d;color:#fecaca}
 @media(max-width:700px){.tdiff-cols{grid-template-columns:1fr}}
+.alertbox{margin:8px 16px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.alertbox h2{font-size:15px;margin:0 0 4px}
+.alertbox form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alertbox input[type=email]{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.alertbox button{cursor:pointer;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:14px;padding:5px 12px;font-weight:600}
+.alerthint{color:var(--mute);font-size:12px}
+@media(max-width:600px){.alertbox{margin-left:10px;margin-right:10px}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -337,6 +344,8 @@ html.dark .tdiff-del{background:#7f1d1d;color:#fecaca}
 <script src="keyword-watch.js"></script>
 <script src="export.js"></script>
 <script src="text-diff.js"></script>
+<script src="alerts-config.js"></script>
+<script src="alerts.js"></script>
 <script src="key-sync.js"></script>
 <script src="scorecard.js"></script>
 <script src="scorecard-ui.js"></script>

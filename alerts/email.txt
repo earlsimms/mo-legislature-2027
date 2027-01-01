@@ -1,0 +1,15 @@
+Subject: Missouri bill tracker: updates on bills you follow
+
+Here are changes since the last update.
+
+{{#changes}}
+{{label}} — {{title}}
+{{details}}
+Official page: {{url}}
+{{/changes}}
+
+You asked for these alerts from the Missouri bill tracker.
+Unsubscribe: {{unsubscribe_url}}
+
+{{postal_address}}
+Missouri Strategies

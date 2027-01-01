@@ -13,7 +13,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import house, senate, hearings, media, stages, summaries, digest, official_summaries, votes, text_versions
+from . import house, senate, hearings, media, stages, summaries, digest, official_summaries, votes, text_versions, changes
 from .http import get
 
 CT = ZoneInfo("America/Chicago")
@@ -362,6 +362,12 @@ def main():
         votes.update(year, sess, DATA, log, house_members=members, sponsors=sponsors)
     except Exception as e:
         log("votes", False, f"vote data not refreshed: {e}")
+
+    try:
+        changes.build({"generated": (prev or {}).get("generated"), "bills": list(prev_bills.values())} if prev_bills else None,
+                      out, now.isoformat(timespec="seconds"), os.path.join(DATA, "changes.json"), log)
+    except Exception as e:
+        log("changes", False, f"change feed not written: {e}")
 
     # plain text of bills that have two or more official versions, for "What changed"
     text_index = {}

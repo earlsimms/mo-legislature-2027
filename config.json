@@ -16,5 +16,7 @@
   "bill_types": {"House": ["HB", "HJR"], "Senate": ["SB", "SJR"]},
   "moving_window_days": 7,
   "summaries": {"_comment": "Optional Grok summaries for key bills (needs XAI_API_KEY). Off by default; the official chamber summary is always shown.", "enabled": false, "show_on_cards": false, "model": "grok-4", "max_bills": 60},
-  "workers": {"house": 6, "senate": 5}
+  "workers": {"house": 6, "senate": 5},
+  "alerts_signup_url": "",
+  "_alerts_comment": "Leave empty to hide the email-alert signup. Set to an https signup address only after an alert service is approved and set up. No email is sent by this site."
 }

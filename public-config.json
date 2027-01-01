@@ -21,5 +21,7 @@
   "contact": "",
   "_donation_comment": "Optional donation link for the public site only. Paste a full link from Ko-fi, Buy Me a Coffee, Stripe Payment Link, PayPal, or another service. Leave donation_url empty to hide all donation buttons.",
   "donation_url": "",
-  "donation_label": "☕ Support this tracker"
+  "donation_label": "☕ Support this tracker",
+  "alerts_signup_url": "",
+  "_alerts_comment": "Leave empty to hide the email-alert signup. Set to an https signup address only after an alert service is approved and set up. No email is sent by this site."
 }

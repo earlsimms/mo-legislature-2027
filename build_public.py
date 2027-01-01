@@ -419,6 +419,7 @@ def main():
     if donation_url:
         ads.update(donation_url=donation_url, donation_label=donation_label)
     open(os.path.join(OUT, "ads-config.js"), "w").write("window.PUBLIC_ADS = " + json.dumps(ads) + ";\n")
+    open(os.path.join(OUT, "alerts-config.js"), "w").write("window.ALERTS_CONFIG = " + json.dumps({"signup_url": str(cfg.get("alerts_signup_url") or "")}) + ";" + chr(10))
     shutil.copy2(os.path.join(PUB, "ads.js"), os.path.join(OUT, "ads.js"))
     open(os.path.join(OUT, "public.css"), "w").write(CSS)
     if os.path.isdir(os.path.join(PUB, "sponsors")):
