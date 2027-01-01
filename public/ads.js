@@ -46,6 +46,11 @@
       return '<div class="adlabel">Advertisement</div><div class="adbody"><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(client) +
         '" data-ad-slot="' + esc(String(slots[kind]).trim()) + '"' + fmt + "></ins></div>";
     }
+    var donate = String(A.donation_url || "").trim();
+    if (/^https?:/i.test(donate)) {
+      return '<div class="adlabel">Support</div><div class="adbody adhouse"><a class="ad-donate" href="' + esc(donate) +
+        '" target="_blank" rel="noopener noreferrer">' + esc(A.donation_label || "☕ Support this tracker") + '</a></div>';
+    }
     return '<div class="adlabel">Advertisement</div><div class="adbody adhouse"><a href="about.html#sponsor">Sponsor this tracker</a></div>';
   }
 

@@ -164,3 +164,5 @@ Public settings live in `public-config.json`:
 - `sponsors`: optional direct sponsor banners, e.g. `{"image": "sponsors/acme.png", "link": "https://example.com", "alt": "Acme", "slots": ["banner"]}`. Put images in `public/sponsors/`. Sponsors show before AdSense.
 - `show_house_ad`: when a slot has no sponsor and no AdSense, show a small "Sponsor this tracker" note linking to the About page (default true; false shows nothing).
 - `contact`: contact details for the About page (placeholder until filled in).
+- donation_url: optional full donation link (Ko-fi, Buy Me a Coffee, Stripe Payment Link, PayPal, or any other http/https link). When set, the public site shows a donation button in the header, footer, and About page, and the placeholder ad links to it. All open in a new tab. Empty hides the donation buttons. The owner site never shows them.
+- donation_label: optional text for the donation button (default: ☕ Support this tracker).

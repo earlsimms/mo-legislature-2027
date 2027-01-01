@@ -16,5 +16,8 @@
   "_house_ad_comment": "When a slot has neither a sponsor nor AdSense, show a small 'Sponsor this tracker' note linking to the About page. Set to false to show nothing at all.",
   "show_house_ad": true,
   "_contact_comment": "Shown on the About page. Fill in an email address or contact link when ready.",
-  "contact": ""
+  "contact": "",
+  "_donation_comment": "Optional donation link for the public site only. Paste a full link from Ko-fi, Buy Me a Coffee, Stripe Payment Link, PayPal, or another service. Leave donation_url empty to hide all donation buttons.",
+  "donation_url": "",
+  "donation_label": "☕ Support this tracker"
 }

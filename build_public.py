@@ -50,6 +50,45 @@ def cut_line(text, start, label):
     return text[:i] + text[j + 1:]
 
 
+def donation(cfg):
+    """Optional public donation link. Empty means all donation controls are hidden."""
+    from urllib.parse import urlsplit
+    url = str(cfg.get("donation_url") or "").strip()
+    if not url:
+        return "", ""
+    try:
+        parsed = urlsplit(url)
+        valid = parsed.scheme.lower() in ("http", "https") and bool(parsed.hostname)
+    except ValueError:
+        valid = False
+    if not valid or any(c.isspace() or ord(c) < 32 for c in url) or chr(92) in url:
+        fail("donation_url must be a full http:// or https:// link, or empty")
+    label = str(cfg.get("donation_label") or "").strip() or "☕ Support this tracker"
+    return url, label
+
+
+def donation_link(cfg, place):
+    url, label = donation(cfg)
+    if not url:
+        return ""
+    return (f'<a class="donate donate-{place}" href="{html.escape(url, quote=True)}" '
+            f'target="_blank" rel="noopener noreferrer">{html.escape(label)}</a>')
+
+
+def add_donations(t, cfg, page):
+    if not donation(cfg)[0]:
+        return t
+    if page == "index.html":
+        t = rep(t, '<button id="darkbtn">', donation_link(cfg, "header") + '<button id="darkbtn">', label="header donation")
+    if page == "about.html":
+        section = ('<h2 id="donate">Support this tracker</h2>'
+                   '<p>This tracker is free and supported by ads and donations; donations are not tax-deductible.</p>'
+                   f'<p>{donation_link(cfg, "about")}</p>' + chr(10))
+        t = rep(t, '<h2 id="contact">Contact</h2>', section + '<h2 id="contact">Contact</h2>', label="About donation")
+    footer = '<p class="donate-footer-row">' + donation_link(cfg, "footer") + '</p>' + chr(10)
+    return rep(t, "</footer>", footer + "</footer>", label="footer donation")
+
+
 def build_index(src, cfg):
     t = src
     site_url = cfg.get("site_url") or "https://missouribilltracker.com/"
@@ -118,7 +157,7 @@ def build_index(src, cfg):
         '<script src="ads-config.js"></script>\n<script src="ads.js"></script>\n'
     )
     t = rep(t, "</body></html>", footer + "</body></html>", label="body end")
-    return t
+    return add_donations(t, cfg, "index.html")
 
 
 def build_keysync(src):
@@ -216,7 +255,7 @@ def pages(cfg):
         ("about.html", "About", f"About the {name}, a project of Missouri Strategies.", about),
         ("privacy.html", "Privacy & Cookies", f"Privacy and cookies on the {name}.", privacy),
     ):
-        out[file] = PAGE.format(title=html.escape(title), name=html.escape(name), desc=html.escape(desc), url=html.escape(url), file=file, body=body, logo=LOGO_TAG)
+        out[file] = add_donations(PAGE.format(title=html.escape(title), name=html.escape(name), desc=html.escape(desc), url=html.escape(url), file=file, body=body, logo=LOGO_TAG), cfg, file)
     return out
 
 
@@ -241,6 +280,13 @@ html.dark{--bg:#0f141b;--card:#1a212b;--ink:#e5e7eb;--mute:#94a3b8;--line:#33415
 .ad-infeed .adbody{min-height:90px}.ad-infeed[data-adkind="house"] .adbody{min-height:32px}
 .ad-sidebar{margin:0;min-height:260px}.ad-sidebar .adbody{min-height:240px}
 .ad-sidebar[data-adkind="house"]{min-height:0}.ad-sidebar[data-adkind="house"] .adbody{min-height:32px}
+.donate{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:5px 12px;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:#fff8e8;color:#713f12;font:600 12px/1.5 system-ui,Segoe UI,Arial;text-decoration:none;overflow-wrap:anywhere}
+.donate:hover{filter:brightness(.96);text-decoration:underline}.donate:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
+.donate-header,html.dark .donate-header{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.65);color:#fff}
+html.dark .donate{background:#382d18;border-color:#a16207;color:#fde68a}
+html.dark .donate-header{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.65);color:#fff}
+#pubfoot .donate-footer-row{margin-top:9px}
+@media print{.donate{display:none!important}}
 .pub-layout-side{padding:12px 16px 0}
 #pubfoot{padding:14px 16px 26px;font-size:12px;color:var(--mute,#4b5563);border-top:1px solid var(--line,#e5e7eb);margin-top:8px}
 #pubfoot p{margin:4px 0}
@@ -296,6 +342,9 @@ def main():
     open(os.path.join(OUT, "scorecard-ui.js"), "w").write(build_scorecard_ui(open(os.path.join(SITE, "scorecard-ui.js")).read()))
 
     ads = {k: cfg.get(k) for k in ("adsense_client", "adsense_slots", "sponsors", "infeed_every", "show_house_ad")}
+    donation_url, donation_label = donation(cfg)
+    if donation_url:
+        ads.update(donation_url=donation_url, donation_label=donation_label)
     open(os.path.join(OUT, "ads-config.js"), "w").write("window.PUBLIC_ADS = " + json.dumps(ads) + ";\n")
     shutil.copy2(os.path.join(PUB, "ads.js"), os.path.join(OUT, "ads.js"))
     open(os.path.join(OUT, "public.css"), "w").write(CSS)
