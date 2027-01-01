@@ -1,6 +1,7 @@
 # Refreshes site/data/bills.json from house.mo.gov + senate.mo.gov and deploys site/ to the gh-pages branch
 # (owner site). It also builds the public version (build_public.py, no vote predictor, no Gist sync, ad slots)
-# and deploys it to the public-site branch, which Cloudflare Pages serves at missouribilltracker.com.
+# and deploys it to the public-site branch. A separate step then uploads the same files to Cloudflare Pages,
+# which serves them at missouribilltracker.com.
 # (GitHub Pages source: gh-pages / root), the same way as earlsimms/mo-election-night-2026.
 #
 # Schedule is in America/Chicago (Central Time), not UTC. GitHub can delay a slot by several
@@ -59,14 +60,42 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
       - name: Build and deploy the public site (missouribilltracker.com) to the public-site branch
         # Separate from the owner deploy above. Any problem here only prints a warning, so the owner site update never fails because of it.
-        # Cloudflare Pages is connected to the public-site branch (build command: none, output folder: /).
+        # Cloudflare Pages is not connected to this GitHub repo: it is a Direct Upload project.
+        # The next step uploads public-out/ to it with wrangler.
+        id: public_site
         continue-on-error: true
         run: |
           if ! python3 build_public.py; then echo "::warning::Public site build failed; public-site branch left unchanged."; exit 0; fi
           test -s public-out/index.html && test -s public-out/data/bills.json || { echo "::warning::Public site incomplete; skipping public deploy."; exit 0; }
           cd public-out && git init -q -b public-site && git add -A
           git -c user.name=bills-bot -c user.email=bills-bot@users.noreply.github.com commit -qm "public deploy $(date -u +%FT%TZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" public-site || echo "::warning::Could not push the public-site branch."
+          if git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" public-site; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not push the public-site branch."
+          fi
+      - name: Deploy the public site to Cloudflare Pages (missouribilltracker.com)
+        id: cloudflare
+        if: github.ref == 'refs/heads/main'
+        # A failed upload keeps the previous Cloudflare deployment live. Show the failure, but don't affect the owner site above.
+        timeout-minutes: 10
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          CI: "true"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "CLOUDFLARE_API_TOKEN is not set; skipping Cloudflare Pages deploy."; exit 0; fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "CLOUDFLARE_ACCOUNT_ID is not set; skipping Cloudflare Pages deploy."; exit 0; fi
+          if [ "${{ steps.public_site.outputs.ready }}" != "true" ]; then echo "::warning::Public site was not built and pushed in this run; skipping Cloudflare Pages deploy."; exit 0; fi
+          test -s public-out/index.html && test -s public-out/data/bills.json
+          # Upload only the committed public files, without the nested .git folder.
+          rm -rf /tmp/cf-public && mkdir -p /tmp/cf-public
+          git -C public-out archive HEAD | tar -x -C /tmp/cf-public
+          public_sha=$(git -C public-out rev-parse HEAD)
+          # Rerunning with identical files is harmless: assets are deduplicated and the site content stays the same.
+          # Run from a clean folder so wrangler doesn't pick up unrelated config.
+          cd /tmp && npx --yes wrangler@3 pages deploy /tmp/cf-public --project-name missouribilltracker --branch public-site --commit-hash "$public_sha" --commit-dirty=false
       - name: Turn on GitHub Pages (gh-pages / root) if it isn't on yet
         if: always()
         continue-on-error: true
