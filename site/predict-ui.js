@@ -186,9 +186,9 @@
       var q = PV.q.trim().toLowerCase();
       rows = rows.filter(function (r) { return (!PV.pt || r.party === PV.pt) && (PV.lab === "" || String(r.label) === PV.lab) && (!q || r.name.toLowerCase().indexOf(q) >= 0 || String(+r.district) === q); });
       rows = sortRows(rows, PV.sort, PV.dir);
-      var th = function (k, txt) { var on = PV.sort === k; return '<th><button type="button" class="pvsort" data-pvsort="' + k + '" aria-sort="' + (on ? (PV.dir === "asc" ? "ascending" : "descending") : "none") + '">' + txt + (on ? (PV.dir === "asc" ? " ▲" : " ▼") : "") + "</button></th>"; };
+      var th = function (k, txt) { var on = PV.sort === k; return '<th scope=\"col\"><button type="button" class="pvsort" data-pvsort="' + k + '" aria-sort="' + (on ? (PV.dir === "asc" ? "ascending" : "descending") : "none") + '">' + txt + (on ? (PV.dir === "asc" ? " ▲" : " ▼") : "") + "</button></th>"; };
       h += '<div class="pvcount">' + rows.length + " member" + (rows.length === 1 ? "" : "s") + "</div>";
-      h += '<div class="pvwrap"><table class="pvtable"><thead><tr>' + th("name", "Member") + th("party", "Party") + th("district", "District") + th("p", "Prediction") + "<th>Why</th></tr></thead><tbody>" +
+      h += '<div class="pvwrap"><table class="pvtable"><thead><tr>' + th("name", "Member") + th("party", "Party") + th("district", "District") + th("p", "Prediction") + "<th scope=\"col\">Why</th></tr></thead><tbody>" +
         rows.map(function (r) {
           return '<tr class="' + esc(r.party) + '"><td class="pvname">' + esc(r.name) + (r.fresh ? ' <span class="pvnew" title="Little voting history: lower confidence">new</span>' : "") + '<span class="pvpd">' + esc(r.party) + " · District " + esc(+r.district || "") + "</span></td><td>" + esc(r.party) + "</td><td>" + esc(+r.district || "") + "</td>" +
             '<td><span class="pvpill l' + r.label + '">' + LABELS[r.label] + '</span><span class="pvpct">' + r.p + "% yes</span></td>" +
@@ -224,7 +224,7 @@
     h += '<p class="scmeth">How each current legislator is likely to vote, estimated from official roll calls. Tap <b>Members</b> for every legislator\'s prediction and the reasons behind it. Every bill card also has a 🔮 Predicted votes row.</p>';
     if (!list.length) h += '<div class="empty">No key or watched bills yet. Tap ☆ Key or 👁 Watch on any bill and its predicted votes will show here.</div>';
     else {
-      h += '<div class="sctable-wrap"><table class="sctable pvlist"><thead><tr><th>Bill</th><th>Votes next</th><th>Predicted</th><th>Toss-ups</th><th>Outlook</th><th></th></tr></thead><tbody>' +
+      h += '<div class="sctable-wrap"><table class="sctable pvlist"><thead><tr><th scope=\"col\">Bill</th><th scope=\"col\">Votes next</th><th scope=\"col\">Predicted</th><th scope=\"col\">Toss-ups</th><th scope=\"col\">Outlook</th><th scope=\"col\"></th></tr></thead><tbody>' +
         list.map(function (b) {
           var nx = nextChamber(b), t = PRED.bills[b.id][nx] || PRED.bills[b.id][nx === "H" ? "S" : "H"], ch = PRED.bills[b.id][nx] ? nx : (nx === "H" ? "S" : "H");
           var pass = t && t[5] >= MAJ[ch];

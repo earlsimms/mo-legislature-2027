@@ -12,12 +12,13 @@
     if (dialog()) return dialog();
     var d = document.createElement("dialog");
     d.id = "feedbackdlg";
+    d.setAttribute("aria-labelledby", "feedbacktitle");
     d.className = "feedbackdlg";
     d.innerHTML = '<form method="dialog" id="feedbackform" novalidate>' +
-      '<h2>Give feedback</h2>' +
+      '<h2 id="feedbacktitle">Give feedback</h2>' +
       '<p>What would make this tracker more useful?</p>' +
       '<label for="feedbackmessage">Suggestion</label>' +
-      '<textarea id="feedbackmessage" name="message" maxlength="2000" rows="6" required placeholder="What would make this tracker more useful?"></textarea>' +
+      '<textarea id="feedbackmessage" name="message" maxlength="2000" rows="6" required aria-required="true" placeholder="What would make this tracker more useful?"></textarea>' +
       '<label for="feedbackname">Name <span>(optional)</span></label>' +
       '<input id="feedbackname" name="name" maxlength="100" autocomplete="name">' +
       '<label for="feedbackemail">Email <span>(optional, if you want a reply)</span></label>' +

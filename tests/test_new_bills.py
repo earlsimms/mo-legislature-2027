@@ -73,7 +73,7 @@ def run(clock_iso, mutate=None, label=""):
         pg.route("**/data/bills.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(data)))
         pg.goto(U + "?theme=light&tab=new", wait_until="networkidle"); pg.wait_for_timeout(500)
         tabs = pg.inner_text("#tabs").replace("\n", " ")
-        cards = pg.eval_on_selector_all("#grid > .bill", "els=>els.map(e=>e.querySelector('h4 a').innerText+' | '+(e.querySelector('.filed')||{innerText:''}).innerText)")
+        cards = pg.eval_on_selector_all("#grid > .bill", "els=>els.map(e=>e.querySelector('h3 a').innerText+' | '+(e.querySelector('.filed')||{innerText:''}).innerText)")
         grid = pg.inner_text("#grid")
         br.close()
     print(f"[{label}] tabs: {tabs}\n   cards: {cards}\n   errors: {errs or 'none'}")

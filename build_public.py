@@ -180,7 +180,7 @@ def build_index(src, cfg):
     # ---- Gist sync out
     t = rep(t, '<button type="button" id="syncbtn">Sync my Key and watched bills</button><span id="syncstat" hidden></span>\n', "", label="sync button")
     t = cut(t, '<div id="importbar" role="status">', "</div>\n", "import bar", include_end=True)
-    t = cut(t, '<dialog id="syncdlg" class="syncdlg">', "</dialog>\n", "sync dialog", include_end=True)
+    t = cut(t, '<dialog id="syncdlg" class="syncdlg" aria-labelledby="synctitle">', "</dialog>\n", "sync dialog", include_end=True)
     t = cut(t, 'function setSyncStatus(state,msg){', 'document.addEventListener("click",function(e){', 'dead sync code in public index')
     t = rep(t, "setupKeySync();", "", label="setupKeySync call")
     # unused Sync dialog / import bar CSS (the dialog and bar are removed above)
@@ -204,7 +204,7 @@ def build_index(src, cfg):
         '<div class="pub-layout-side"><aside id="ad-sidebar" class="adslot ad-sidebar" aria-label="Advertisement" hidden></aside></div>\n'
         '<footer id="pubfoot">\n'
         '<p>Data from the <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House of Representatives</a> and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> official websites.</p>\n'
-        f'<p><a href="about.html">About</a> · <a href="privacy.html">Privacy &amp; Cookies</a> · {html.escape(name)} is a project of Missouri Strategies.</p>\n'
+        f'<p><a href="about.html">About</a> · <a href="privacy.html">Privacy &amp; Cookies</a> · <a href="accessibility.html">Accessibility</a> · {html.escape(name)} is a project of Missouri Strategies.</p>\n'
         "</footer>\n"
         '<script src="ads-config.js"></script>\n<script src="ads.js"></script>\n'
     )
@@ -263,16 +263,23 @@ body{{background:var(--bg,#f5f6f8)}}
 .pubpage h1{{font-size:22px;margin:0 0 10px;color:var(--navy,#0b3d6b)}}html.dark .pubpage h1{{color:#93c5fd}}
 .pubpage h2{{font-size:17px;margin:18px 0 6px}}
 .pubback{{max-width:820px;margin:12px auto 0;padding:0 4px}}
+.skip{{position:absolute;left:8px;top:-60px;z-index:1000;background:#fff;color:#0b3d6b;padding:8px 14px;border-radius:0 0 6px 6px;font-weight:700}}
+.skip:focus{{top:0}}
+:focus-visible{{outline:3px solid #0b5ed7;outline-offset:2px}}
+html.dark :focus-visible{{outline-color:#fbbf24}}
+header :focus-visible{{outline-color:#fbbf24}}
+main:focus{{outline:none}}
 </style>
 </head><body class="pubbody">
+<a class="skip" href="#content">Skip to main content</a>
 <header><div style="display:flex;align-items:center;gap:12px">{logo}<div><div style="font:600 12px Georgia,serif;letter-spacing:3px;opacity:.85">MISSOURI STRATEGIES</div><h1>{name}</h1></div></div></header>
-<div class="pubback"><a href="./">← Back to the bill tracker</a></div>
-<main class="pubpage">
+<main class="pubpage" id="content" tabindex="-1">
+<p class="pubback"><a href="./">← Back to the bill tracker</a></p>
 {body}
 </main>
 <footer id="pubfoot">
 <p>Data from the <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House of Representatives</a> and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> official websites.</p>
-<p><a href="about.html">About</a> · <a href="privacy.html">Privacy &amp; Cookies</a> · <a href="./">Bill tracker</a></p>
+<p><a href="about.html">About</a> · <a href="privacy.html">Privacy &amp; Cookies</a> · <a href="accessibility.html">Accessibility</a> · <a href="./">Bill tracker</a></p>
 {feedback_footer}
 </footer>
 <script src="feedback.js"></script>
@@ -317,10 +324,38 @@ def pages(cfg):
 <h2>Contact</h2>
 <p>Questions about this page: see the <a href="about.html#contact">About page</a>.</p>
 """
+    accessibility = f"""<h1>Accessibility</h1>
+<p>We want everyone to be able to use the {html.escape(name)}, including people who use a keyboard, a screen reader, screen magnification, or other assistive technology.</p>
+<h2>Our standard</h2>
+<p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA. This is the standard the U.S. Department of Justice uses for state and local government websites, and it is widely used to judge other websites too.</p>
+<h2>What we have done</h2>
+<ul>
+<li>Every control can be reached and used with a keyboard, and the item you are on shows a clear outline.</li>
+<li>A "Skip to main content" link is the first thing keyboard users reach on each page.</li>
+<li>Pages use headings and labeled regions so screen readers can jump around them.</li>
+<li>Buttons such as ★ Key and 👁 Watch say which bill they belong to and whether they are turned on.</li>
+<li>Changes to the list, such as filters, and marking a bill as Key or Watch are announced to screen readers.</li>
+<li>Text and buttons are checked for color contrast in both light and dark mode.</li>
+<li>The page can be zoomed to 200% and used on a narrow phone screen without sideways scrolling.</li>
+<li>Sponsor banners that rotate can be paused, and they do not rotate if your device asks for reduced motion.</li>
+<li>Images have text descriptions.</li>
+</ul>
+<h2>Known limits</h2>
+<ul>
+<li>Bill text files (PDF) and pages on the official Missouri House and Senate websites are published by the state, and we cannot change them.</li>
+<li>Ads and the spam check on the feedback form come from outside companies. We choose accessible settings where we can, but we do not control their code.</li>
+</ul>
+<h2>Tell us about a problem</h2>
+<p>If something on this site is hard for you to use, please tell us. Use the Give feedback button below and start your message with the word "Accessibility". Say which page you were on and what happened. Please do not include sensitive personal information.</p>
+<p><button type="button" class="feedback-btn" data-feedback-open>Give feedback</button></p>
+<noscript><p>Please turn on JavaScript to send feedback.</p></noscript>
+<p>We will look at accessibility reports and fix problems we can.</p>
+"""
     out = {}
     for file, title, desc, body in (
         ("about.html", "About", f"About the {name}, a project of Missouri Strategies.", about),
         ("privacy.html", "Privacy & Cookies", f"Privacy and cookies on the {name}.", privacy),
+        ("accessibility.html", "Accessibility", f"Accessibility of the {name}.", accessibility),
     ):
         out[file] = add_donations(PAGE.format(title=html.escape(title), name=html.escape(name), desc=html.escape(desc), url=html.escape(url), file=file, body=body, logo=LOGO_TAG, feedback_footer=FEEDBACK_FOOTER), cfg, file)
     return out
@@ -464,7 +499,7 @@ def main():
 
     url = cfg.get("site_url") or "https://missouribilltracker.com/"
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {url}sitemap.xml\n")
-    locs = "".join(f"  <url><loc>{html.escape(url + p)}</loc></url>\n" for p in ("", "about.html", "privacy.html"))
+    locs = "".join(f"  <url><loc>{html.escape(url + p)}</loc></url>\n" for p in ("", "about.html", "privacy.html", "accessibility.html"))
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + locs + "</urlset>\n")
     client = str(cfg.get("adsense_client") or "").strip()
     if re.fullmatch(r"ca-pub-\d+", client):

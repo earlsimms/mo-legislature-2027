@@ -48,7 +48,7 @@ def main():
             pg.on("pageerror", lambda e: errs.append(str(e)))
             st = lambda: pg.evaluate("""() => ({tab: TAB, url: location.search, on: [...document.querySelectorAll('#tabs button')].filter(b => b.classList.contains('on')).map(b => b.dataset.tab),
                 pressed: [...document.querySelectorAll('#tabs button[data-tab=key],#tabs button[data-tab=watch]')].map(b => b.getAttribute('aria-pressed')),
-                secs: [...document.querySelectorAll('.kwsec')].map(e => e.innerText.replace(/\\s+/g, ' ')), cards: [...document.querySelectorAll('#grid .bill h4 a')].map(e => e.innerText.replace(/\\s+/g, ''))})""")
+                secs: [...document.querySelectorAll('.kwsec')].map(e => e.innerText.replace(/\\s+/g, ' ')), cards: [...document.querySelectorAll('#grid .bill h3 a')].map(e => e.innerText.replace(/\\s+/g, ''))})""")
             pg.goto(U + "?tab=key", wait_until="networkidle"); pg.wait_for_timeout(600)
             s = st(); check(s["tab"] == "key" and sorted(s["cards"]) == ["HB1625", "HB2872"] and s["pressed"] == ["true", "false"], f"[{name}] ?tab=key shows key bills only: {s['cards']} {s['pressed']}")
             pg.click("#tabs button[data-tab=watch]"); pg.wait_for_timeout(250)

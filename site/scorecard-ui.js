@@ -188,7 +188,7 @@ function scDetail(st, r, forPrint) {
   var rows = detailRows(r);
   if (!rows.length) h += '<div class="empty">No scored votes in the ' + esc(m.chamber) + ' yet on bills you marked Supported or Opposed.</div>';
   else {
-    h += '<div class="sctable-wrap"><table class="sctable scvotes"><thead><tr><th>Date</th><th>Bill</th><th>Vote on</th><th>Your position</th><th>Their vote</th><th>Result</th><th>Weight</th><th>Record</th></tr></thead><tbody>';
+    h += '<div class="sctable-wrap"><table class="sctable scvotes"><thead><tr><th scope=\"col\">Date</th><th scope=\"col\">Bill</th><th scope=\"col\">Vote on</th><th scope=\"col\">Your position</th><th scope=\"col\">Their vote</th><th scope=\"col\">Result</th><th scope=\"col\">Weight</th><th scope=\"col\">Record</th></tr></thead><tbody>';
     rows.forEach(function (row) {
       var v = row.s.v, ov = voteOverride(v.id), bw = MOScorecard.weightFor(v, mapNoVote()).w;
       var bills = (v.bills || []).map(function (id) { var b = billById(id); return '<a href="' + esc(b ? b.url : "#") + '" target="_blank" rel="noopener" title="' + esc(billTitle(id)) + '">' + esc(billLabel(id)) + '</a>'; }).join(", ");
@@ -227,7 +227,7 @@ function renderScore(el) {
     '<button type="button" class="scbtn" id="sccsv">⬇ Download CSV</button><button type="button" class="scbtn" id="scprintall">🖨 Print all scorecards</button></div>';
   var t = scTableRows(st);
   h += '<div id="sccount" class="sccount">' + esc(scCountText(st, t.n)) + '</div>';
-  h += '<div class="sctable-wrap"><table class="sctable"><thead><tr><th>Legislator</th><th>Chamber</th><th>District</th><th>Party</th><th>Score</th><th>Matches</th><th>Misses</th><th>Absent</th><th>Present</th></tr></thead><tbody id="sctbody">' + t.html + '</tbody></table></div>';
+  h += '<div class="sctable-wrap"><table class="sctable"><thead><tr><th scope=\"col\">Legislator</th><th scope=\"col\">Chamber</th><th scope=\"col\">District</th><th scope=\"col\">Party</th><th scope=\"col\">Score</th><th scope=\"col\">Matches</th><th scope=\"col\">Misses</th><th scope=\"col\">Absent</th><th scope=\"col\">Present</th></tr></thead><tbody id="sctbody">' + t.html + '</tbody></table></div>';
   h += '<p class="ttl" style="margin:6px 0 12px">Click a legislator to see every scored vote, change the weight of a single vote, print their scorecard, or download it.</p>';
   el.innerHTML = h + scBillsPanel(st);
 }

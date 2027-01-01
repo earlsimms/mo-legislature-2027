@@ -72,6 +72,7 @@
     el.hidden = false;
     el.setAttribute("data-adkind", k);
     el.innerHTML = inner(kind);
+    el.setAttribute("aria-label", kind === "sidebar" ? "Advertisement, side" : "Advertisement, top");
     if (k === "adsense") pushAll(el);
   }
 
@@ -85,11 +86,12 @@
     }
   }
 
+  var infeedSerial = 0;
   function slotHtml(kind) {
     var k = kindOf(kind);
     if (k === "house") return ""; // the "Sponsor this tracker" note appears once (banner), not between every 15 cards
     if (!k) return "";
-    return '<aside class="adslot ad-' + kind + ' ad-infeed" data-adkind="' + k + '" aria-label="Advertisement">' + inner(kind) + "</aside>";
+    return '<aside class="adslot ad-' + kind + ' ad-infeed" data-adkind="' + k + '" aria-label="Advertisement, between bills ' + (++infeedSerial) + '">' + inner(kind) + "</aside>";
   }
 
   /* In-feed: one slot after every N bill cards. */
@@ -97,6 +99,7 @@
     var g = document.getElementById("grid");
     if (!g || g.style.display === "none" || !kindOf("infeed")) return;
     var cards = g.querySelectorAll(".bill"), n = 0;
+    infeedSerial = 0;
     for (var i = 0; i < cards.length; i++) {
       n++;
       if (n % every === 0 && i < cards.length - 1) {
@@ -174,7 +177,7 @@
       var count = visible().length;
       if (count !== lastCount) {
         var mode = A.sponsor_display || "auto";
-        strip.classList.toggle("rotating", mode === "rotate" || (mode !== "row" && count > 3));
+        strip.classList.toggle("rotating", !reduced() && (mode === "rotate" || (mode !== "row" && count > 3)));
         lastCount = count;
       }
       renderSponsor();
@@ -185,7 +188,7 @@
     strip.addEventListener("focusin", function () { focused = true; });
     strip.addEventListener("focusout", function (e) { focused = !!(e.relatedTarget && strip.contains(e.relatedTarget)); });
     pause.addEventListener("click", function () { manuallyPaused = !manuallyPaused; renderSponsor(); });
-    function motionChanged() { renderSponsor(); }
+    function motionChanged() { lastCount = -1; refresh(); }
     if (motion) {
       if (motion.addEventListener) motion.addEventListener("change", motionChanged);
       else if (motion.addListener) motion.addListener(motionChanged);
