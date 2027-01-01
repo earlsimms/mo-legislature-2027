@@ -464,6 +464,22 @@ function houseHearingNotice(days,by,hs,today,endS){
  else if(!listed)msg='<b>No House hearings scheduled yet.</b>';
  return '<div class="day house-hearing-notice">'+(msg?msg+' ':'')+'<a href="https://house.mo.gov/HearingsTimeOrder.aspx" target="_blank" rel="noopener">House hearings</a> · <a href="https://house.mo.gov/AllHearings.aspx" target="_blank" rel="noopener">Hearings at a Glance</a> · <a href="https://www.senate.mo.gov/HearingsSchedule/hrings.htm" target="_blank" rel="noopener">Senate hearings</a></div>';
 }
+function hearingClockMinutes(time){
+ var s=String(time||"");
+ var m=/(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s*m\b/i.exec(s);
+ if(m){var h=(+m[1])%12+(/p/i.test(m[3])?12:0);var mi=+(m[2]||0);if(+m[1]>=1&&+m[1]<=12&&mi<60)return h*60+mi}
+ if(/\bnoon\b|\bmidday\b/i.test(s))return 12*60;
+ if(/\bmidnight\b/i.test(s))return 0;
+ m=/\b(\d{1,2}):(\d{2})\b/.exec(s);
+ if(m&&+m[1]<24&&+m[2]<60)return (+m[1])*60+(+m[2]);
+ return null}
+function hearingTimeOrder(a,b){
+ var am=hearingClockMinutes(a.time), bm=hearingClockMinutes(b.time);
+ var ab=am==null?1:0, bb=bm==null?1:0;
+ if(ab!==bb)return ab-bb;
+ if(am!=null&&bm!=null&&am!==bm)return am-bm;
+ return String(a.committee||"").localeCompare(String(b.committee||""));
+}
 function calendar(){var cal=document.getElementById("cal"),hs=D.hearings||[],keys={};D.bills.forEach(function(b){if(isKey(b))keys[b.id]=1});
  var h='<div class="day"><h3>Floor sessions</h3><div class="live" style="padding:0">'+wl("house_chamber_video")+wl("house_chamber_audio")+wl("senate_chamber_audio")+'<a class="wl arch" href="'+esc(D.archives.house_video.url)+'" target="_blank" rel="noopener">🗂 '+esc(D.archives.house_video.label)+'</a><a class="wl arch" href="'+esc(D.archives.senate_audio.url)+'" target="_blank" rel="noopener">🗂 '+esc(D.archives.senate_audio.label)+'</a></div><div class="meta" style="margin-top:6px">Live links play only while the chamber or room is in session. The Senate streams audio only; the House streams video.</div></div>';
  var today=ctDay(),end=new Date(Date.now()+8*864e5),endS=ctDay(end),by={};
@@ -473,6 +489,7 @@ function calendar(){var cal=document.getElementById("cal"),hs=D.hearings||[],key
  h+=HCAL.bulk();
  if(!days.length)h+='<div class="empty"><b>No committee hearings are posted for the week ahead.</b><br>The House and Senate post hearing schedules about a week in advance during session. The 2027 session begins January 6, 2027; this calendar fills in automatically from the official schedules linked above.</div>';
  days.forEach(function(d){h+='<div class="day"><h3>'+(d==="TBA"?"Date to be announced":new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long"})+", "+fd(d))+'</h3>';
+  by[d].sort(hearingTimeOrder);
   by[d].forEach(function(x){h+='<div class="hrow"><div><b>'+esc(x.time||"")+'</b><div class="ttl">'+esc(x.chamber)+'</div></div><div><b>'+esc(x.committee)+'</b>'+(x.status&&!/upcoming/i.test(x.status)?' <span class="badge">'+esc(x.status)+'</span>':"")+'<div class="ttl">'+esc(x.room)+'</div>'+(x.stream?'<div style="margin-top:4px">'+wl(x.stream)+'</div>':'<div class="ttl">No live stream for this room</div>')+((x.bills||[]).length?'<div class="bl">'+x.bills.map(function(y){var b=D.bills.find(function(z){return z.id===y.id});return'<a class="'+(keys[y.id]?"k":"")+'" href="'+esc(b?b.url:"#")+'" target="_blank" rel="noopener" title="'+esc(b?(tc(b.short_title)||b.title):"")+'">'+(keys[y.id]?"★ ":"")+esc(y.id.replace(/([A-Z]+)(\d+)/,"$1 $2"))+(y.exec?" (exec.)":"")+'</a>'}).join("")+'</div>':"")+(x.note?'<div class="ttl" style="margin-top:3px">'+esc(x.note)+'</div>':"")+HCAL.control(x,null)+'</div></div>'});
   h+='</div>'});
  cal.innerHTML=h}
