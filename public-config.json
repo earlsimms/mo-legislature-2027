@@ -1,0 +1,20 @@
+{
+  "_comment": "Public version of the tracker (missouribilltracker.com, hosted on Cloudflare Pages from the public-site branch). Built by build_public.py. The owner site on GitHub Pages does not use this file.",
+  "site_url": "https://missouribilltracker.com/",
+  "site_name": "Missouri Bill Tracker",
+  "meta_description": "Follow every Missouri House and Senate bill for the 2027 session: status, hearings, official summaries, and your own key bills, watch list, positions and legislator scorecard. Data from the official Missouri House and Senate websites.",
+  "_ads_comment": "Google AdSense. Leave adsense_client empty until AdSense approves the site; while it is empty no Google ad code loads. Then paste the publisher ID (ca-pub-XXXXXXXXXXXXXXXX) into adsense_client, and the ad unit IDs (numbers) into the slots. A slot left empty is simply not shown.",
+  "adsense_client": "",
+  "adsense_slots": {
+    "banner": "",
+    "infeed": "",
+    "sidebar": ""
+  },
+  "infeed_every": 15,
+  "_sponsors_comment": "Optional direct sponsor banners, e.g. {\"image\": \"sponsors/acme.png\", \"link\": \"https://example.com\", \"alt\": \"Acme\", \"slots\": [\"banner\", \"sidebar\"]}. Put image files in public/sponsors/. slots is optional (default: all). Sponsors are shown before AdSense; a slot with no sponsor uses AdSense.",
+  "sponsors": [],
+  "_house_ad_comment": "When a slot has neither a sponsor nor AdSense, show a small 'Sponsor this tracker' note linking to the About page. Set to false to show nothing at all.",
+  "show_house_ad": true,
+  "_contact_comment": "Shown on the About page. Fill in an email address or contact link when ready.",
+  "contact": ""
+}

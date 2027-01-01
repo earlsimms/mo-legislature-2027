@@ -143,3 +143,20 @@ regularization strength, picked on 2025. New members (fewer than 5 past floor vo
 - "Changed today" compares with the previous fetch, so the first run after a reset shows no badges.
 - Scorecard: Senate vote ids are the journal day + order of the roll call in that journal, so if the Senate reposts a journal with a roll call added or removed, a per-vote weight override on that day could move to a neighboring vote. Stage/motion labels come from the official text and can be generic for unusual motions.
 - House archive video can't be deep-linked to a specific day (the Sliq archive loads by script), so cards link to the archive index.
+
+## Public version: missouribilltracker.com
+
+One codebase, two builds:
+
+- **Owner site** (unchanged): `python3 build_page.py` writes `site/index.html`; the hourly workflow deploys `site/` to `gh-pages`. It keeps the vote predictor and the Gist Sync, and now carries `<meta name="robots" content="noindex,nofollow">` so search engines list the public site instead.
+- **Public site**: `python3 build_public.py` (after `build_page.py`) writes `public-out/`. It removes the vote predictor (tab, card rows, `predict-ui.js`, `predictions.json`, `data/pred/`) and the Gist Sync button, dialog and token code, keeps the Supported/Opposed/Neutral dropdown and the Scorecard, and saves every visitor's picks only in their own browser. It adds labeled advertisement slots, About and Privacy & Cookies pages, a footer crediting the Missouri House and Senate, and SEO files.
+
+The same hourly workflow builds the public site after the owner deploy and force-pushes it to the `public-site` branch (created automatically the first time). A problem there only prints a warning, so the owner site update never fails because of it. Cloudflare Pages serves that branch (build command: none, output folder: `/`).
+
+Public settings live in `public-config.json`:
+
+- `adsense_client`: Google AdSense publisher ID (`ca-pub-...`). While empty, no Google ad code loads and `ads.txt` is not written. When set, the AdSense script loads and `ads.txt` is generated.
+- `adsense_slots`: ad unit IDs for `banner` (under the stats), `infeed` (every `infeed_every` bill cards, default 15) and `sidebar` (right rail on wide screens, bottom on smaller ones). An empty slot ID is not shown.
+- `sponsors`: optional direct sponsor banners, e.g. `{"image": "sponsors/acme.png", "link": "https://example.com", "alt": "Acme", "slots": ["banner"]}`. Put images in `public/sponsors/`. Sponsors show before AdSense.
+- `show_house_ad`: when a slot has no sponsor and no AdSense, show a small "Sponsor this tracker" note linking to the About page (default true; false shows nothing).
+- `contact`: contact details for the About page (placeholder until filled in).

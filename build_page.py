@@ -10,6 +10,8 @@ jpg = os.path.join(R, "branding", "missouri-strategies-logo.jpg")
 data = open(b64).read().strip() if os.path.exists(b64) else base64.b64encode(open(jpg, "rb").read()).decode()
 uri = "data:image/jpeg;base64," + data
 t = open(os.path.join(R, "site", "template.html")).read().replace("__LOGO__", uri)
+# Owner site: ask search engines not to index it, so Google lists the public site (missouribilltracker.com) instead.
+t = t.replace("<title>", '<meta name="robots" content="noindex,nofollow">\n<title>', 1)
 open(os.path.join(R, "site", "index.html"), "w").write(t)
 print("site/index.html", len(t), "bytes")
 
