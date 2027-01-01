@@ -89,6 +89,51 @@ def add_donations(t, cfg, page):
     return rep(t, "</footer>", footer + "</footer>", label="footer donation")
 
 
+def active_sponsors(cfg, today=None):
+    """Filter sponsors by Central Time date. Both start_date and end_date are inclusive."""
+    import re
+    from datetime import date, datetime
+    from zoneinfo import ZoneInfo
+    today = today or datetime.now(ZoneInfo("America/Chicago")).date()
+    entries = cfg.get("sponsors") or []
+    if not isinstance(entries, list):
+        print("warning: sponsors must be a list; no sponsors shown", file=sys.stderr)
+        return []
+    active = []
+    for i, item in enumerate(entries):
+        if not isinstance(item, dict) or not str(item.get("image") or "").strip():
+            print(f"warning: sponsor {i + 1} needs an image; skipped", file=sys.stderr)
+            continue
+        dates = {}
+        try:
+            for key in ("start_date", "end_date"):
+                value = str(item.get(key) or "").strip()
+                if value:
+                    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                        raise ValueError(key)
+                    dates[key] = date.fromisoformat(value)
+            if "start_date" in dates and "end_date" in dates and dates["start_date"] > dates["end_date"]:
+                raise ValueError("start_date is after end_date")
+        except ValueError:
+            print(f"warning: sponsor {i + 1} has invalid dates (use YYYY-MM-DD); skipped", file=sys.stderr)
+            continue
+        if dates.get("start_date", today) <= today <= dates.get("end_date", today):
+            normalized = dict(item)
+            normalized["image"] = str(item["image"]).strip()
+            for key in ("start_date", "end_date"):
+                if key in normalized:
+                    normalized[key] = str(item[key] or "").strip()
+            active.append(normalized)
+    return active
+
+
+def sponsor_display(cfg):
+    mode = str(cfg.get("sponsor_display") or "auto").strip().lower()
+    if mode not in ("auto", "row", "rotate"):
+        fail('sponsor_display must be "auto", "row", or "rotate"')
+    return mode
+
+
 def build_index(src, cfg):
     t = src
     site_url = cfg.get("site_url") or "https://missouribilltracker.com/"
@@ -156,6 +201,13 @@ def build_index(src, cfg):
         "</footer>\n"
         '<script src="ads-config.js"></script>\n<script src="ads.js"></script>\n'
     )
+    mode = sponsor_display(cfg)
+    if active_sponsors(cfg):
+        anchor = '<section class="tallies" id="tallies" aria-label="Session totals"></section>\n'
+        section = ('<aside class="sponsor-strip" id="sponsor-strip" aria-label="Sponsors" hidden>'
+                   '<div class="sponsor-head"><span class="sponsor-label">Sponsors</span></div>'
+                   '<div class="sponsor-list"></div></aside>\n')
+        t = rep(t, anchor, anchor + section, label="sponsor strip")
     t = rep(t, "</body></html>", footer + "</body></html>", label="body end")
     return add_donations(t, cfg, "index.html")
 
@@ -287,6 +339,25 @@ html.dark .donate{background:#382d18;border-color:#a16207;color:#fde68a}
 html.dark .donate-header{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.65);color:#fff}
 #pubfoot .donate-footer-row{margin-top:9px}
 @media print{.donate{display:none!important}}
+.sponsor-strip{margin:10px 16px 0;padding:9px 12px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.sponsor-strip[hidden],.sponsor-item[hidden]{display:none!important}
+.sponsor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;margin-bottom:6px}
+.sponsor-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.sponsor-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sponsor-item{flex:1 1 220px;max-width:100%;min-width:0;display:flex;align-items:center;justify-content:center}
+.sponsor-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;min-height:76px;padding:6px;border-radius:6px;text-decoration:none;color:var(--ink);text-align:center}
+.sponsor-link img{display:block;width:auto;max-width:100%;max-height:90px;object-fit:contain;border-radius:4px}
+.sponsor-name{font-size:12px;font-weight:600;overflow-wrap:anywhere}
+a.sponsor-link:hover .sponsor-name{text-decoration:underline}
+.sponsor-link:focus-visible,.sponsor-pause:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.sponsor-strip.rotating .sponsor-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.sponsor-strip.rotating .sponsor-item{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s linear .6s}
+.sponsor-strip.rotating .sponsor-item.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease,visibility 0s}
+.sponsor-pause{cursor:pointer;border:1px solid var(--line);border-radius:12px;background:var(--chip);color:var(--ink);padding:2px 9px;font:600 11px/1.5 system-ui,Segoe UI,Arial}
+.sponsor-pause[hidden]{display:none!important}
+@media(max-width:600px){.sponsor-strip{margin-left:10px;margin-right:10px;padding:8px 10px 10px}.sponsor-item{flex-basis:140px}.sponsor-link img{max-height:76px}}
+@media(max-width:340px){.sponsor-item{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.sponsor-strip.rotating .sponsor-item,.sponsor-strip.rotating .sponsor-item.active{transition:none}}
 .pub-layout-side{padding:12px 16px 0}
 #pubfoot{padding:14px 16px 26px;font-size:12px;color:var(--mute,#4b5563);border-top:1px solid var(--line,#e5e7eb);margin-top:8px}
 #pubfoot p{margin:4px 0}
@@ -298,7 +369,7 @@ html.dark .adslot[data-adkind="house"]{background:transparent}
  body{padding-right:320px}
  .pub-layout-side{position:fixed;top:90px;right:10px;width:300px;padding:0}
 }
-@media print{.adslot,.pub-layout-side,#pubfoot{display:none!important}body{padding-right:0}}
+@media print{.adslot,.sponsor-strip,.pub-layout-side,#pubfoot{display:none!important}body{padding-right:0}}
 """
 
 
@@ -342,6 +413,8 @@ def main():
     open(os.path.join(OUT, "scorecard-ui.js"), "w").write(build_scorecard_ui(open(os.path.join(SITE, "scorecard-ui.js")).read()))
 
     ads = {k: cfg.get(k) for k in ("adsense_client", "adsense_slots", "sponsors", "infeed_every", "show_house_ad")}
+    ads["sponsors"] = active_sponsors(cfg)
+    ads["sponsor_display"] = sponsor_display(cfg)
     donation_url, donation_label = donation(cfg)
     if donation_url:
         ads.update(donation_url=donation_url, donation_label=donation_label)

@@ -161,7 +161,24 @@ Public settings live in `public-config.json`:
 
 - `adsense_client`: Google AdSense publisher ID (`ca-pub-...`). While empty, no Google ad code loads and `ads.txt` is not written. When set, the AdSense script loads and `ads.txt` is generated.
 - `adsense_slots`: ad unit IDs for `banner` (under the stats), `infeed` (every `infeed_every` bill cards, default 15) and `sidebar` (right rail on wide screens, bottom on smaller ones). An empty slot ID is not shown.
-- `sponsors`: optional direct sponsor banners, e.g. `{"image": "sponsors/acme.png", "link": "https://example.com", "alt": "Acme", "slots": ["banner"]}`. Put images in `public/sponsors/`. Sponsors show before AdSense.
+- `sponsors`: any number of sponsor entries, shown only on the public site in a labeled **Sponsors** section under the stats. Example:
+
+  ```json
+  "sponsor_display": "auto",
+  "sponsors": [
+    {
+      "image": "sponsors/acme.png",
+      "link": "https://example.com",
+      "alt": "Acme logo",
+      "name": "Acme",
+      "start_date": "2027-01-01",
+      "end_date": "2027-03-31"
+    }
+  ]
+  ```
+
+  Put images in `public/sponsors/`. `image`, `link` and `alt` identify the banner; `name`, `start_date` and `end_date` are optional. Dates use `YYYY-MM-DD` in Central Time and include both the first and last day. Each hourly public build leaves out expired and future sponsors; an open page also checks every 8 seconds. If no sponsors are active, the section is hidden. To also place a sponsor in an existing ad slot, add optional `"slots": ["sidebar"]` (choices: `banner`, `infeed`, `sidebar`).
+- `sponsor_display`: `"row"` shows all sponsors side by side and wraps on smaller screens. `"rotate"` starts with a random sponsor and fades to the next every 8 seconds. Rotation pauses while hovering or using the keyboard in that section, and visitors can use the Pause button. With reduced motion enabled, it shows one random sponsor without animation. The default, `"auto"`, uses a row for up to 3 active sponsors and rotates when there are 4 or more.
 - `show_house_ad`: when a slot has no sponsor and no AdSense, show a small "Sponsor this tracker" note linking to the About page (default true; false shows nothing).
 - `contact`: contact details for the About page (placeholder until filled in).
 - donation_url: optional full donation link (Ko-fi, Buy Me a Coffee, Stripe Payment Link, PayPal, or any other http/https link). When set, the public site shows a donation button in the header, footer, and About page, and the placeholder ad links to it. All open in a new tab. Empty hides the donation buttons. The owner site never shows them.

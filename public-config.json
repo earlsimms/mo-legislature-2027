@@ -11,8 +11,10 @@
     "sidebar": ""
   },
   "infeed_every": 15,
-  "_sponsors_comment": "Optional direct sponsor banners, e.g. {\"image\": \"sponsors/acme.png\", \"link\": \"https://example.com\", \"alt\": \"Acme\", \"slots\": [\"banner\", \"sidebar\"]}. Put image files in public/sponsors/. slots is optional (default: all). Sponsors are shown before AdSense; a slot with no sponsor uses AdSense.",
+  "_sponsors_comment": "Add any number of sponsors to the sponsors list. Each needs image, link, and alt; name, start_date, and end_date are optional. Use YYYY-MM-DD dates in Central Time; both dates are included. Put image files in public/sponsors/. Optional slots (banner, infeed, sidebar) also places that sponsor in those ad slots.",
   "sponsors": [],
+  "_sponsor_display_comment": "auto (default): row for up to 3 active sponsors, rotate for 4 or more. row: show all. rotate: fade to the next sponsor every 8 seconds.",
+  "sponsor_display": "auto",
   "_house_ad_comment": "When a slot has neither a sponsor nor AdSense, show a small 'Sponsor this tracker' note linking to the About page. Set to false to show nothing at all.",
   "show_house_ad": true,
   "_contact_comment": "Shown on the About page. Fill in an email address or contact link when ready.",
