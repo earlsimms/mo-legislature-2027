@@ -75,11 +75,11 @@ def donation_link(cfg, place):
             f'target="_blank" rel="noopener noreferrer">{html.escape(label)}</a>')
 
 
-FEEDBACK_FOOTER = '<div class="feedback feedback-footer"><p><a data-feedback-link hidden>Give feedback</a> <span data-feedback-details hidden>· No email app? Write to <span data-feedback-address></span> <button type="button" class="feedback-copy" data-feedback-copy hidden>Copy address</button> <span data-feedback-status role="status" aria-live="polite"></span></span> <noscript><a href="mailto:&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;?subject=Missouri%20Bill%20Tracker%20feedback&body=What%20would%20make%20this%20tracker%20more%20useful%3F%0D%0A%0D%0A">Give feedback</a> or email <span>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</span> with the subject "Missouri Bill Tracker feedback".</noscript></p></div>'
+FEEDBACK_FOOTER = '<div class="feedback feedback-footer"><p><button type="button" class="feedback-open" data-feedback-open>Give feedback</button></p></div>'
 
-FEEDBACK_ABOUT = '<div class="feedback feedback-about"><p>Have a suggestion for making this tracker more useful?</p><a class="feedback-btn" data-feedback-link hidden>Give feedback</a><p data-feedback-details hidden>If you don\'t have an email app, write to <span data-feedback-address></span> with the subject "Missouri Bill Tracker feedback". <button type="button" class="feedback-copy" data-feedback-copy hidden>Copy address</button> <span data-feedback-status role="status" aria-live="polite"></span></p><noscript><a href="mailto:&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;?subject=Missouri%20Bill%20Tracker%20feedback&body=What%20would%20make%20this%20tracker%20more%20useful%3F%0D%0A%0D%0A">Give feedback</a> or email <span>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</span> with the subject "Missouri Bill Tracker feedback".</noscript></div>'
+FEEDBACK_ABOUT = '<div class="feedback feedback-about"><p>Have a suggestion for making this tracker more useful?</p><p><button type="button" class="feedback-btn" data-feedback-open>Give feedback</button></p><noscript><p>Please turn on JavaScript to send feedback.</p></noscript></div>'
 
-FEEDBACK_PRIVACY = '<h2>Feedback</h2><p>If you send feedback using the Give feedback link, your email opens in your own email app and goes to <span class="feedback"><span data-feedback-address></span><noscript>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</noscript></span>. This inbox is shared by the assistants that help run the tracker. Nothing is sent unless you send the email yourself. Your feedback email, including your email address, is used to review and respond to your suggestions.</p>'
+FEEDBACK_PRIVACY = '<h2>Feedback</h2><p>If you send feedback with the Give feedback form, only what you type is sent to the tracker team by email. That can include your suggestion and, if you choose to add them, your name and email. Nothing else from your browser is included.</p>'
 
 
 def add_donations(t, cfg, page):
@@ -390,6 +390,19 @@ html.dark .feedback a{color:#93c5fd}
 .feedback-copy{cursor:pointer;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111);border-radius:12px;padding:2px 9px;font-size:12px}
 html.dark .feedback a.feedback-btn,.feedback a.feedback-btn{display:inline-block;background:#0b3d6b;color:#fff;border-radius:14px;padding:5px 12px;font-weight:600;text-decoration:none;margin-bottom:8px}
 @media print{.adslot,.sponsor-strip,.pub-layout-side,#pubfoot{display:none!important}body{padding-right:0}}
+
+.feedback-open,.feedback-btn{cursor:pointer;border:1px solid var(--navy,#0b3d6b);background:var(--navy,#0b3d6b);color:#fff;border-radius:14px;padding:4px 12px;font-weight:600}
+.feedbackdlg{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:16px 18px;max-width:520px;width:calc(100% - 24px);background:var(--card,#fff);color:var(--ink,#111)}
+.feedbackdlg::backdrop{background:#0008}
+.feedbackdlg h2{margin:0 0 6px;font-size:18px}
+.feedbackdlg label{display:block;margin:8px 0 3px;font-weight:600}
+.feedbackdlg label span{font-weight:400;color:var(--mute,#4b5563)}
+.feedbackdlg textarea,.feedbackdlg input{width:100%;box-sizing:border-box;padding:7px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:var(--card,#fff);color:var(--ink,#111);font:inherit}
+.feedbackactions{display:flex;gap:8px;margin-top:10px}
+.feedbackactions button{cursor:pointer;border-radius:14px;padding:5px 12px;font-weight:600}
+#feedbacksend{border:1px solid var(--navy,#0b3d6b);background:var(--navy,#0b3d6b);color:#fff}
+#feedbackclose{border:1px solid var(--line,#cbd5e1);background:transparent;color:var(--ink,#111)}
+#feedbackstatus{min-height:1.2em;margin:8px 0 0}
 @media print{.feedback{display:none}}
 """
 
