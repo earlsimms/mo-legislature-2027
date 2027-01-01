@@ -254,6 +254,13 @@ html.dark mark.kwhit{background:#854d0e;color:#fef3c7}
 html.dark .badge.kwnew{background:#1e3a8a;color:#dbeafe}
 .kwmatched{font-size:12px;color:var(--mute);margin-top:2px}
 @media(max-width:600px){.kwpanel{margin-left:10px;margin-right:10px}}
+.exportbox{margin:6px 16px 8px}
+.exportbox>summary{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--chip);color:var(--ink);font-weight:600;font-size:13px}
+.exportmenu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.exportmenu button{cursor:pointer;border:1px solid var(--navy);background:var(--card);color:var(--ink);border-radius:14px;padding:5px 12px;font-weight:600}
+html.dark .exportmenu button{border-color:#93c5fd}
+.exporthint{color:var(--mute);font-size:12px}
+@media(max-width:600px){.exportbox{margin-left:10px;margin-right:10px}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -315,6 +322,7 @@ html.dark .badge.kwnew{background:#1e3a8a;color:#dbeafe}
 <section id="sources"></section>
 <script src="hearing-calendar.js"></script>
 <script src="keyword-watch.js"></script>
+<script src="export.js"></script>
 <script src="key-sync.js"></script>
 <script src="scorecard.js"></script>
 <script src="scorecard-ui.js"></script>
@@ -473,6 +481,7 @@ function render(keep){var cal=document.getElementById("cal"),g=document.getEleme
  g.innerHTML=r.length?(TAB==="key,watch"?combinedHtml(r):r.slice(0,SHOWN).map(card).join("")):'<div class="empty">'+(!D.bills.length?"<b>No bills prefiled yet for the "+esc(CFG.session_label||"session")+".</b><br>House and Senate prefiling opens December 1. Bills show up here within about an hour of being posted on house.mo.gov and senate.mo.gov (December checks run hourly 7 AM–9 PM Central).":TAB==="key"&&!anyFilter()?"No key bills yet. Tap ☆ Key on any bill to add it here.":TAB==="key,watch"&&!anyFilter()?"<b>No key or watched bills yet.</b><br>Tap ☆ Key or 👁 Watch on any bill to add it here.":TAB==="watch"&&!D.bills.some(isWatch)?"<b>No watched bills yet.</b><br>Tap 👁 Watch, just to the right of ☆ Key on any bill, to follow it here. Watched bills are private to you and sync with your key bills. A bill that is only watched (not starred as key) is left out of the scorecard.":TAB==="new"&&!D.bills.some(isNewBill)?"<b>No new bills in the last 48 hours.</b><br>Bills appear here when the House or Senate posts them with a filed or prefiled date of today or yesterday.":"No bills match these filters.")+'</div>';
  more.style.display=r.length>SHOWN?"block":"none";
  if(TAB==="kw"&&window.KW)KW.decorate(g);
+ if(EXPORT)EXPORT.place();
  if(POSFOCUS){var pf=document.getElementById(POSFOCUS);if(pf&&document.activeElement!==pf)pf.focus()}}
 function houseHearingNotice(days,by,hs,today,endS){
  function upcoming(x){return x.chamber==="House"&&(!x.date||(x.date>=today&&x.date<=endS))}
@@ -524,9 +533,11 @@ function enforceExclusive(){var ch=false;var sess={add:KEYS.add||[],del:KEYS.del
  if(window.MOKeySync&&MOKeySync.resolveExclusive&&MOKeySync.resolveExclusive(sess).length){WATCH=sess.watch||{add:[],del:[],ts:{}};saveWatch();ch=true}
  (WATCH.add||[]).slice().forEach(function(id){var b=D.bills.find(function(x){return x.id===id});if(b&&b.key&&isKey(b)){unwatchId(id,Math.max(Date.now(),+(WATCH.ts||{})[id]||0)+1);ch=true}});
  return ch}
+var EXPORT=null;
 function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();WT=loadWt();WATCH=loadWatch();
  if(!window.KW&&window.MOKeywords){window.KW=MOKeywords({year:function(){return CFG.session_year},bills:function(){return D.bills},tab:function(){return TAB},rerender:function(){tabs();render(true)}})}
  if(window.KW)KW.load();
+ if(!EXPORT&&window.MOExport)EXPORT=MOExport({bills:function(){return D.bills},filtered:function(){return filtered()},isKey:isKey,isWatch:isWatch,position:posOf});
  if(enforceExclusive()&&window.MOKeySync)MOKeySync.schedulePush();
  document.getElementById("title").textContent=(CFG.title||"Bill Tracker")+" · "+(CFG.session_label||"");
  document.getElementById("gen").textContent="Updated "+ct(d.generated);
