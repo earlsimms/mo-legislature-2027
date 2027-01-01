@@ -392,7 +392,7 @@ def main():
         if os.path.isfile(p) and name not in ("template.html", "index.html", "predict-ui.js", "key-sync.js", "scorecard-ui.js"):
             shutil.copy2(p, os.path.join(OUT, name))
     for name in sorted(os.listdir(data_src)):
-        if name in ("predictions.json", "pred", "full.json", "official_summaries_cache.json", "topics.json"):
+        if name in ("predictions.json", "pred", "full.json", "official_summaries_cache.json", "topics.json", "bill-text-cache.json.gz"):
             continue
         p = os.path.join(data_src, name)
         if os.path.isfile(p):

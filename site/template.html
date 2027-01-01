@@ -261,6 +261,18 @@ html.dark .badge.kwnew{background:#1e3a8a;color:#dbeafe}
 html.dark .exportmenu button{border-color:#93c5fd}
 .exporthint{color:var(--mute);font-size:12px}
 @media(max-width:600px){.exportbox{margin-left:10px;margin-right:10px}}
+.tdiff{margin-top:6px}
+.tdiff-btn{cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--chip);color:var(--ink);font-weight:600;font-size:12px}
+.tdiff-body{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card)}
+.tdiff-note{font-size:12px;color:var(--mute);margin-bottom:6px}
+.tdiff-cols{display:grid;grid-template-columns:1fr;gap:8px}
+.tdiff-cols h4,.tdiff-h{margin:0 0 4px;font-size:13px}
+.tdiff-text,.tdiff-inline{max-height:320px;overflow:auto;font-size:12px;line-height:1.45;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg)}
+.tdiff-add{background:#bbf7d0;color:#14532d;text-decoration:none}
+.tdiff-del{background:#fecaca;color:#7f1d1d}
+html.dark .tdiff-add{background:#14532d;color:#bbf7d0}
+html.dark .tdiff-del{background:#7f1d1d;color:#fecaca}
+@media(max-width:700px){.tdiff-cols{grid-template-columns:1fr}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -323,6 +335,7 @@ html.dark .exportmenu button{border-color:#93c5fd}
 <script src="hearing-calendar.js"></script>
 <script src="keyword-watch.js"></script>
 <script src="export.js"></script>
+<script src="text-diff.js"></script>
 <script src="key-sync.js"></script>
 <script src="scorecard.js"></script>
 <script src="scorecard-ui.js"></script>
@@ -444,6 +457,7 @@ function card(b){var k=isKey(b),h='<div class="bill '+(b.sponsor&&b.sponsor.part
  if((b.topics||[]).length)h+='<div class="chips">'+b.topics.slice(0,4).map(function(t){return'<button class="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join("")+(b.topics.length>4?'<span class="chip" style="cursor:default">+'+(b.topics.length-4)+'</span>':"")+'</div>';
  if(window.predRow)h+=predRow(b);
  h+='<div class="links">'+(b.text_url?'<a href="'+esc(b.text_url)+'" target="_blank" rel="noopener">📄 Bill text'+(b.text_version?" ("+esc(b.text_version)+")":"")+'</a>':"")+'<a href="'+esc(b.url)+'" target="_blank" rel="noopener">🏛 Official page</a>';
+ if(window.MOTextDiff)h+=MOTextDiff.button(b);
  (b.recordings||[]).forEach(function(r){h+='<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+(r.kind==="audio"?"🎧 ":"▶ ")+esc(r.label)+(r.kind==="audio"?", "+esc(fd(r.date)):"")+'</a>'});
  return h+'</div></div>'}
 function shiftDay(iso,n){var p=iso.split("-").map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));return d.toISOString().slice(0,10)}

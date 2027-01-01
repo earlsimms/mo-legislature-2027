@@ -13,7 +13,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import house, senate, hearings, media, stages, summaries, digest, official_summaries, votes
+from . import house, senate, hearings, media, stages, summaries, digest, official_summaries, votes, text_versions
 from .http import get
 
 CT = ZoneInfo("America/Chicago")
@@ -363,6 +363,17 @@ def main():
     except Exception as e:
         log("votes", False, f"vote data not refreshed: {e}")
 
+    # plain text of bills that have two or more official versions, for "What changed"
+    text_index = {}
+    try:
+        text_index = text_versions.build(out, DATA, log)
+    except Exception as e:
+        log("bill_text_versions", False, f"bill text versions not refreshed: {e}")
+    for b in out:
+        rows = text_index.get(b["id"]) or []
+        if len(rows) >= 2:
+            b["text_versions"] = [r.get("name") or "Version" for r in rows]
+
     # full copy (cache for next run) and compact copy for the page
     json.dump(data, open(os.path.join(DATA, "full.json"), "w"), separators=(",", ":"))
     # ---- Predicted votes (model fitted on past sessions in history/; see fetcher/predict.py)
@@ -376,7 +387,7 @@ def main():
             "stage", "status", "outcome", "committee", "committee_chamber", "in_committee", "last_action", "last_hearing",
             "hearings", "on_calendar", "recordings", "text_url", "text_version", "url", "key", "changed_at", "change",
             "moving", "moving_why", "effective", "handler", "sum_preview", "sum_full_len", "sum_version", "sum_url",
-            "filed_date", "filed_kind", "first_seen")
+            "filed_date", "filed_kind", "first_seen", "text_versions")
     if cfg.get("summaries", {}).get("enabled") and cfg.get("summaries", {}).get("show_on_cards"):
         keep = keep + ("ai_summary",)
     compact = dict(data)
