@@ -315,11 +315,15 @@ header :focus-visible{outline-color:#fbbf24}
 button.kt,button.wtch{min-height:24px;padding:3px 8px}
 .hcal>summary,.hcal-btn{min-height:24px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}button.tally:hover{transform:none}}
+a.home-link{display:flex;align-items:center;gap:12px;max-width:100%;min-width:0;border-radius:4px;padding:2px;margin:-2px}
+a.home-link,a.home-link:link,a.home-link:visited,a.home-link:hover,a.home-link:active,html.dark a.home-link,html.dark a.home-link:link,html.dark a.home-link:visited,html.dark a.home-link:hover{color:#fff;text-decoration:none}
+a.home-link:hover img{opacity:.88}
+html body header a.home-link:focus-visible{outline:3px solid #fbbf24;outline-offset:1px}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b){b.textContent=v?"☀️ Light mode":"🌙 Dark mode";b.setAttribute("aria-pressed",v?"true":"false")}}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header><div style="display:flex;align-items:center;gap:12px"><img src="__LOGO__" alt="Missouri Strategies" style="height:52px;background:#fff;border-radius:6px;padding:3px"><div><div style="font:600 12px Georgia,serif;letter-spacing:3px;opacity:.85">MISSOURI STRATEGIES</div><h1 id="title">Missouri General Assembly Bill Tracker</h1></div></div>
+<header><a class="home-link" href="./"><img src="__LOGO__" alt="" style="height:52px;background:#fff;border-radius:6px;padding:3px"><div><div style="font:600 12px Georgia,serif;letter-spacing:3px;opacity:.85">MISSOURI STRATEGIES</div><h1 id="title">Missouri General Assembly Bill Tracker</h1></div><span class="sr-only"> — home</span></a>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div id="gen">Loading…</div>
 <button type="button" id="syncbtn">Sync my Key and watched bills</button><span id="syncstat" hidden></span>
 <button type="button" id="darkbtn" aria-pressed="false">🌙 Dark mode</button></div></header>

@@ -3,7 +3,7 @@ The logo is stored as base64 text (branding/missouri-strategies-logo.jpg.b64) so
 The tab icon (favicon) is the Missouri Strategies logo cropped to its state-and-Capitol mark; the icon files are also
 kept as base64 text (branding/favicon/*.b64) and written into site/ here: favicon.ico (16/32/48), favicon-32.png,
 apple-touch-icon.png (180), favicon-192.png and favicon-512.png."""
-import base64, json, os
+import base64, json, os, re
 R = os.path.dirname(os.path.abspath(__file__))
 b64 = os.path.join(R, "branding", "missouri-strategies-logo.jpg.b64")
 jpg = os.path.join(R, "branding", "missouri-strategies-logo.jpg")
@@ -21,6 +21,15 @@ for name in ("favicon.ico", "favicon-32.png", "apple-touch-icon.png", "favicon-1
     with open(os.path.join(R, "site", name), "wb") as fh:
         fh.write(base64.b64decode(open(src).read()))
 print("site favicons written")
+
+# Owner accessibility and privacy pages: inline the same header logo.
+for name in ("accessibility.html", "privacy.html"):
+    path = os.path.join(R, "site", name)
+    page = open(path).read()
+    page = re.sub(r'<img src="(?:__LOGO__|data:image/jpeg;base64,[^"]+)" alt="" style="height:52px',
+                  lambda m: '<img src="' + uri + '" alt="" style="height:52px', page)
+    open(path, "w").write(page)
+
 
 # Email alert signup stays hidden unless config.json has an https alerts_signup_url.
 _alerts = {}

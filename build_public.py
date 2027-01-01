@@ -269,10 +269,15 @@ body{{background:var(--bg,#f5f6f8)}}
 html.dark :focus-visible{{outline-color:#fbbf24}}
 header :focus-visible{{outline-color:#fbbf24}}
 main:focus{{outline:none}}
+a.home-link{{display:flex;align-items:center;gap:12px;max-width:100%;min-width:0;border-radius:4px;padding:2px;margin:-2px}}
+a.home-link,a.home-link:link,a.home-link:visited,a.home-link:hover,a.home-link:active,html.dark a.home-link,html.dark a.home-link:link,html.dark a.home-link:visited,html.dark a.home-link:hover{{color:#fff;text-decoration:none}}
+a.home-link:hover img{{opacity:.88}}
+html body header a.home-link:focus-visible{{outline:3px solid #fbbf24;outline-offset:1px}}
+.sr-only{{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}}
 </style>
 </head><body class="pubbody">
 <a class="skip" href="#content">Skip to main content</a>
-<header><div style="display:flex;align-items:center;gap:12px">{logo}<div><div style="font:600 12px Georgia,serif;letter-spacing:3px;opacity:.85">MISSOURI STRATEGIES</div><h1>{name}</h1></div></div></header>
+<header><a class="home-link" href="./">{logo}<div><div style="font:600 12px Georgia,serif;letter-spacing:3px;opacity:.85">MISSOURI STRATEGIES</div><h1>{name}</h1></div><span class="sr-only"> — home</span></a></header>
 <main class="pubpage" id="content" tabindex="-1">
 <p class="pubback"><a href="./">← Back to the bill tracker</a></p>
 {body}
@@ -478,8 +483,8 @@ def main():
     owner_index = open(idx_path).read()
     open(os.path.join(OUT, "index.html"), "w").write(build_index(owner_index, cfg))
     global LOGO_TAG
-    m = re.search(r'<img src="data:image/[^"]+" alt="Missouri Strategies"[^>]*>', owner_index)
-    LOGO_TAG = m.group(0) if m else ""
+    m = re.search(r'<a class="home-link"[^>]*>(<img src="data:image/[^"]+"[^>]*>)', owner_index)
+    LOGO_TAG = m.group(1) if m else ""
     open(os.path.join(OUT, "key-sync.js"), "w").write(build_keysync(open(os.path.join(SITE, "key-sync.js")).read()))
     open(os.path.join(OUT, "scorecard-ui.js"), "w").write(build_scorecard_ui(open(os.path.join(SITE, "scorecard-ui.js")).read()))
 
