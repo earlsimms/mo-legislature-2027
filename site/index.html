@@ -227,6 +227,17 @@ html.dark .pvpill.l4{background:#052e1a;color:#86efac}html.dark .pvpill.l3{backg
 
 .kwsec{grid-column:1/-1;margin:6px 0 0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;padding:4px 2px;border-bottom:2px solid var(--line)}
 .kwsec .n{font-size:12px;font-weight:600;opacity:.7;background:var(--chip);border-radius:10px;padding:1px 8px}
+.hcal{margin-top:6px;max-width:100%}.hcal>summary,.hcal-btn{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--chip);color:var(--ink);font:600 12px/1.5 system-ui,Segoe UI,Arial;list-style:none;text-decoration:none}
+.hcal>summary::-webkit-details-marker{display:none}.hcal>summary::after{content:" ▾";font-size:10px}.hcal[open]>summary::after{content:" ▴"}
+.hcal>summary:hover,.hcal-btn:hover{border-color:var(--mute)}.hcal summary:focus-visible,.hcal a:focus-visible,.hcal button:focus-visible,.hcal-btn:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+html.dark .hcal summary:focus-visible,html.dark .hcal a:focus-visible,html.dark .hcal button:focus-visible,html.dark .hcal-btn:focus-visible{outline-color:#93c5fd}
+.hcal-menu{margin-top:5px;width:100%;max-width:360px;padding:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px #0002;font-size:12px}
+.hcal-when{font-weight:700;margin-bottom:7px}.hcal-option{margin-top:9px}.hcal .hcal-action{display:block;width:100%;box-sizing:border-box;text-align:center;padding:6px 10px;border:1px solid #0b3d6b;border-radius:6px;background:#0b3d6b;color:#fff;font:600 13px/1.4 system-ui,Segoe UI,Arial;text-decoration:none;cursor:pointer}
+.hcal .hcal-google{background:var(--card);color:var(--ink);border-color:var(--mute)}.hcal-hint{color:var(--mute);font-size:12px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.hcal-none{margin-top:6px}.hcal-btn:disabled{cursor:default;opacity:.65}.hcal-none span{color:var(--mute)}.hcal-status{font-size:12px;color:var(--ink);margin-top:5px}.hcal-status:empty{display:none}
+html.dark .hcal .hcal-ics{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+@media(max-width:600px){.hcal>summary,.hcal-btn{padding:7px 12px;font-size:13px}.hcal-menu{max-width:none}.hcal .hcal-action{padding:9px 10px}.hrow>div{min-width:0;overflow-wrap:anywhere}}
+@media print{.hcal,.hcal-none,.hcal-bulk{display:none!important}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -286,6 +297,7 @@ html.dark .pvpill.l4{background:#052e1a;color:#86efac}html.dark .pvpill.l3{backg
 <section id="predv" hidden></section>
 <section id="printsc" hidden></section>
 <section id="sources"></section>
+<script src="hearing-calendar.js"></script>
 <script src="key-sync.js"></script>
 <script src="scorecard.js"></script>
 <script src="scorecard-ui.js"></script>
@@ -383,6 +395,7 @@ function badge(b){var s=b.status||"",c="";if(/vetoed in part/i.test(s))c="b-sign
 function prog(b){var labels=D.stage_labels[b.chamber].slice();if(/JR$/.test(b.type))labels[7]="Goes to ballot";var cls=/withdrawn|defeated/i.test(b.status)?"dead":/^signed/i.test(b.status)?"signed":/veto/i.test(b.status)?"vetoed":"";
  var h='<div class="prog '+cls+'" title="'+esc(labels.map(function(l,i){return(i+1)+". "+l}).join("\n"))+'">';for(var i=1;i<=8;i++)h+='<i class="'+(i<b.stage?"f":i===b.stage?"cur":"")+'"></i>';
  return h+'</div><div class="pl"><span>Stage '+b.stage+' of 8: '+esc(b.stage===8?b.status:(labels[b.stage-1]||"Filed"))+'</span><span>'+esc(b.chamber)+' bill</span></div>'}
+var HCAL=window.MOHearingCalendar({data:function(){return D},loadKeys:loadKeys,loadWatch:loadWatch});
 function card(b){var k=isKey(b),h='<div class="bill '+(b.sponsor&&b.sponsor.party||"")+(k?" key":"")+'">';
  h+='<h4><a href="'+esc(b.url)+'" target="_blank" rel="noopener">'+esc(b.label)+'</a><span class="badges">'+(changedToday(b)?'<span class="badge b-chg" title="'+esc(b.change||"Changed")+'">Changed today</span>':"")+badge(b)+'<span class="kw">'+'<button class="kt'+(k?" on":"")+'" data-k="'+b.id+'" title="Mark as a key bill">'+(k?"★ Key":"☆ Key")+'</button>'+watchBtn(b)+'</span></span></h4>';
  h+=posSelect(b);
@@ -392,7 +405,7 @@ function card(b){var k=isKey(b),h='<div class="bill '+(b.sponsor&&b.sponsor.part
  h+='<div class="meta"><b>Sponsor:</b> '+spn(b)+(b.cosponsors?' + '+b.cosponsors+' co-sponsor'+(b.cosponsors>1?"s":""):"")+(b.handler&&!/^n\/?a$/i.test(b.handler.trim())?' · <b>House handler:</b> '+esc(b.handler.split(",").reverse().join(" ").trim()):"")+'</div>';
  h+=prog(b);
  if(b.committee&&b.stage<7)h+='<div class="meta"><b>'+(b.in_committee?"In committee":"Last committee")+':</b> '+esc(b.committee_chamber)+' '+esc(b.committee)+'</div>';
- (b.hearings||[]).forEach(function(x){h+='<div class="hear"><b>Hearing:</b> '+esc(fd(x.date)||"Date to be announced")+(x.time?", "+esc(x.time):"")+(x.room?" · "+esc(x.room):"")+(x.committee?" · "+esc(x.chamber)+" "+esc(x.committee):"")+(x.status&&!/upcoming/i.test(x.status)?" · <b>"+esc(x.status)+"</b>":"")+(x.stream?'<div style="margin-top:4px">'+wl(x.stream)+'</div>':(x.room?'<div style="margin-top:2px;opacity:.8">No live stream for this room</div>':""))+(x.chamber==="House"?'<div style="margin-top:2px"><a href="https://house.mo.gov/HearingsTimeOrder.aspx" target="_blank" rel="noopener">Official House hearing schedule</a></div>':'')+'</div>'});
+ (b.hearings||[]).forEach(function(x){h+='<div class="hear"><b>Hearing:</b> '+esc(fd(x.date)||"Date to be announced")+(x.time?", "+esc(x.time):"")+(x.room?" · "+esc(x.room):"")+(x.committee?" · "+esc(x.chamber)+" "+esc(x.committee):"")+(x.status&&!/upcoming/i.test(x.status)?" · <b>"+esc(x.status)+"</b>":"")+(x.stream?'<div style="margin-top:4px">'+wl(x.stream)+'</div>':(x.room?'<div style="margin-top:2px;opacity:.8">No live stream for this room</div>':""))+(x.chamber==="House"?'<div style="margin-top:2px"><a href="https://house.mo.gov/HearingsTimeOrder.aspx" target="_blank" rel="noopener">Official House hearing schedule</a></div>':'')+HCAL.control(x,b)+'</div>'});
  if(b.on_calendar)h+='<div class="hear"><b>On House floor calendar:</b> '+esc(tc(b.on_calendar))+'<div style="margin-top:4px">'+wl("house_chamber_video","Watch House floor")+' '+wl("house_chamber_audio","Listen")+'</div></div>';
  if(!(b.hearings||[]).length&&b.last_hearing)h+='<div class="meta"><b>Last hearing:</b> '+esc(fd(b.last_hearing.date))+'</div>';
  if(b.last_action&&b.last_action.date)h+='<div class="meta"><b>Last action:</b> '+esc(fd(b.last_action.date))+' — '+esc(b.last_action.text)+'</div>';
@@ -457,9 +470,10 @@ function calendar(){var cal=document.getElementById("cal"),hs=D.hearings||[],key
  hs.forEach(function(x){var d=x.date||"TBA";if(d!=="TBA"&&(d<today||d>endS))return;(by[d]=by[d]||[]).push(x)});
  var days=Object.keys(by).sort();
  h+=houseHearingNotice(days,by,hs,today,endS);
+ h+=HCAL.bulk();
  if(!days.length)h+='<div class="empty"><b>No committee hearings are posted for the week ahead.</b><br>The House and Senate post hearing schedules about a week in advance during session. The 2027 session begins January 6, 2027; this calendar fills in automatically from the official schedules linked above.</div>';
  days.forEach(function(d){h+='<div class="day"><h3>'+(d==="TBA"?"Date to be announced":new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long"})+", "+fd(d))+'</h3>';
-  by[d].forEach(function(x){h+='<div class="hrow"><div><b>'+esc(x.time||"")+'</b><div class="ttl">'+esc(x.chamber)+'</div></div><div><b>'+esc(x.committee)+'</b>'+(x.status&&!/upcoming/i.test(x.status)?' <span class="badge">'+esc(x.status)+'</span>':"")+'<div class="ttl">'+esc(x.room)+'</div>'+(x.stream?'<div style="margin-top:4px">'+wl(x.stream)+'</div>':'<div class="ttl">No live stream for this room</div>')+((x.bills||[]).length?'<div class="bl">'+x.bills.map(function(y){var b=D.bills.find(function(z){return z.id===y.id});return'<a class="'+(keys[y.id]?"k":"")+'" href="'+esc(b?b.url:"#")+'" target="_blank" rel="noopener" title="'+esc(b?(tc(b.short_title)||b.title):"")+'">'+(keys[y.id]?"★ ":"")+esc(y.id.replace(/([A-Z]+)(\d+)/,"$1 $2"))+(y.exec?" (exec.)":"")+'</a>'}).join("")+'</div>':"")+(x.note?'<div class="ttl" style="margin-top:3px">'+esc(x.note)+'</div>':"")+'</div></div>'});
+  by[d].forEach(function(x){h+='<div class="hrow"><div><b>'+esc(x.time||"")+'</b><div class="ttl">'+esc(x.chamber)+'</div></div><div><b>'+esc(x.committee)+'</b>'+(x.status&&!/upcoming/i.test(x.status)?' <span class="badge">'+esc(x.status)+'</span>':"")+'<div class="ttl">'+esc(x.room)+'</div>'+(x.stream?'<div style="margin-top:4px">'+wl(x.stream)+'</div>':'<div class="ttl">No live stream for this room</div>')+((x.bills||[]).length?'<div class="bl">'+x.bills.map(function(y){var b=D.bills.find(function(z){return z.id===y.id});return'<a class="'+(keys[y.id]?"k":"")+'" href="'+esc(b?b.url:"#")+'" target="_blank" rel="noopener" title="'+esc(b?(tc(b.short_title)||b.title):"")+'">'+(keys[y.id]?"★ ":"")+esc(y.id.replace(/([A-Z]+)(\d+)/,"$1 $2"))+(y.exec?" (exec.)":"")+'</a>'}).join("")+'</div>':"")+(x.note?'<div class="ttl" style="margin-top:3px">'+esc(x.note)+'</div>':"")+HCAL.control(x,null)+'</div></div>'});
   h+='</div>'});
  cal.innerHTML=h}
 function tabs(){var n={key:0,watch:0,new:0,house:0,senate:0,jr:0,moving:0};D.bills.forEach(function(b){if(isKey(b))n.key++;if(isWatch(b))n.watch++;if(isNewBill(b))n.new++;if(/JR$/.test(b.type))n.jr++;else if(b.chamber==="House")n.house++;else n.senate++;if(b.moving)n.moving++});

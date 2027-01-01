@@ -144,6 +144,10 @@ regularization strength, picked on 2025. New members (fewer than 5 past floor vo
 - Scorecard: Senate vote ids are the journal day + order of the roll call in that journal, so if the Senate reposts a journal with a roll call added or removed, a per-vote weight override on that day could move to a neighboring vote. Stage/motion labels come from the official text and can be generic for unusual motions.
 - House archive video can't be deep-linked to a specific day (the Sliq archive loads by script), so cards link to the archive index.
 
+## Add hearings to your calendar
+
+Both the owner and public versions show **📅 Add to calendar** on the Hearings calendar and on bill cards with an upcoming hearing. Visitors can open Google Calendar or download an Apple / Outlook (.ics) file. The Hearings calendar also offers one .ics file for all upcoming hearings of the visitor's Key and Watch bills. Calendar files include reminders 15 minutes, 1 hour, and 1 day before the hearing; Google Calendar uses the visitor's own default notifications. No text messages are sent. Code: `site/hearing-calendar.js`.
+
 ## Public version: missouribilltracker.com
 
 One codebase, two builds:
