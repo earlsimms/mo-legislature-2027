@@ -281,6 +281,13 @@ html.dark .tdiff-del{background:#7f1d1d;color:#fecaca}
 .alertbox button{cursor:pointer;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:14px;padding:5px 12px;font-weight:600}
 .alerthint{color:var(--mute);font-size:12px}
 @media(max-width:600px){.alertbox{margin-left:10px;margin-right:10px}}
+#ownerfoot{padding:14px 16px 26px;font-size:12px;color:var(--mute,#4b5563);border-top:1px solid var(--line,#e5e7eb);margin-top:8px}
+.feedback [hidden]{display:none!important}
+html.dark .feedback a{color:#93c5fd}
+.feedback [data-feedback-address]{overflow-wrap:anywhere;user-select:all}
+.feedback-copy{cursor:pointer;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111);border-radius:12px;padding:2px 9px;font-size:12px}
+html.dark .feedback a.feedback-btn,.feedback a.feedback-btn{display:inline-block;background:#0b3d6b;color:#fff;border-radius:14px;padding:5px 12px;font-weight:600;text-decoration:none;margin-bottom:8px}
+@media print{#ownerfoot,.feedback{display:none}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -670,4 +677,10 @@ document.addEventListener("DOMContentLoaded",function(){fpos=document.getElement
  more.onclick=function(){SHOWN+=120;render(true)};
  fetch("data/bills.json?"+Date.now()).then(function(r){return r.json()}).then(init).catch(function(e){document.getElementById("gen").textContent="Could not load data: "+e});
  setInterval(function(){fetch("data/bills.json?"+Date.now()).then(function(r){return r.json()}).then(function(d){if(d.generated!==D.generated){var t=TAB;init(d);TAB=t;tabs();render(true)}}).catch(function(){})},15*60*1000)});
-</script></body></html>
+</script>
+<!-- feedback:start -->
+<footer id="ownerfoot">
+<div class="feedback feedback-footer"><p><a data-feedback-link hidden>Give feedback</a> <span data-feedback-details hidden>· No email app? Write to <span data-feedback-address></span> <button type="button" class="feedback-copy" data-feedback-copy hidden>Copy address</button> <span data-feedback-status role="status" aria-live="polite"></span></span> <noscript><a href="mailto:&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;?subject=Missouri%20Bill%20Tracker%20feedback&body=What%20would%20make%20this%20tracker%20more%20useful%3F%0D%0A%0D%0A">Give feedback</a> or email <span>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</span> with the subject "Missouri Bill Tracker feedback".</noscript></p></div>
+</footer>
+<!-- feedback:end --><script src="feedback.js"></script>
+</body></html>

@@ -75,6 +75,13 @@ def donation_link(cfg, place):
             f'target="_blank" rel="noopener noreferrer">{html.escape(label)}</a>')
 
 
+FEEDBACK_FOOTER = '<div class="feedback feedback-footer"><p><a data-feedback-link hidden>Give feedback</a> <span data-feedback-details hidden>· No email app? Write to <span data-feedback-address></span> <button type="button" class="feedback-copy" data-feedback-copy hidden>Copy address</button> <span data-feedback-status role="status" aria-live="polite"></span></span> <noscript><a href="mailto:&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;?subject=Missouri%20Bill%20Tracker%20feedback&body=What%20would%20make%20this%20tracker%20more%20useful%3F%0D%0A%0D%0A">Give feedback</a> or email <span>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</span> with the subject "Missouri Bill Tracker feedback".</noscript></p></div>'
+
+FEEDBACK_ABOUT = '<div class="feedback feedback-about"><p>Have a suggestion for making this tracker more useful?</p><a class="feedback-btn" data-feedback-link hidden>Give feedback</a><p data-feedback-details hidden>If you don\'t have an email app, write to <span data-feedback-address></span> with the subject "Missouri Bill Tracker feedback". <button type="button" class="feedback-copy" data-feedback-copy hidden>Copy address</button> <span data-feedback-status role="status" aria-live="polite"></span></p><noscript><a href="mailto:&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;?subject=Missouri%20Bill%20Tracker%20feedback&body=What%20would%20make%20this%20tracker%20more%20useful%3F%0D%0A%0D%0A">Give feedback</a> or email <span>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</span> with the subject "Missouri Bill Tracker feedback".</noscript></div>'
+
+FEEDBACK_PRIVACY = '<h2>Feedback</h2><p>If you send feedback using the Give feedback link, your email opens in your own email app and goes to <span class="feedback"><span data-feedback-address></span><noscript>&#101;&#97;&#114;&#108;&#115;&#97;&#108;&#105;&#99;&#101;&#64;&#109;&#97;&#105;&#108;&#46;&#103;&#114;&#111;&#107;&#98;&#111;&#116;&#46;&#99;&#111;&#109;</noscript></span>. This inbox is shared by the assistants that help run the tracker. Nothing is sent unless you send the email yourself. Your feedback email, including your email address, is used to review and respond to your suggestions.</p>'
+
+
 def add_donations(t, cfg, page):
     if not donation(cfg)[0]:
         return t
@@ -208,6 +215,10 @@ def build_index(src, cfg):
                    '<div class="sponsor-head"><span class="sponsor-label">Sponsors</span></div>'
                    '<div class="sponsor-list"></div></aside>\n')
         t = rep(t, anchor, anchor + section, label="sponsor strip")
+    start = t.index("<!-- feedback:start -->")
+    end = t.index("<!-- feedback:end -->") + len("<!-- feedback:end -->")
+    t = t[:start] + t[end:]
+    footer = rep(footer, "</footer>", FEEDBACK_FOOTER + chr(10) + "</footer>", label="feedback footer")
     t = rep(t, "</body></html>", footer + "</body></html>", label="body end")
     return add_donations(t, cfg, "index.html")
 
@@ -262,7 +273,9 @@ body{{background:var(--bg,#f5f6f8)}}
 <footer id="pubfoot">
 <p>Data from the <a href="https://house.mo.gov" target="_blank" rel="noopener">Missouri House of Representatives</a> and <a href="https://www.senate.mo.gov" target="_blank" rel="noopener">Missouri Senate</a> official websites.</p>
 <p><a href="about.html">About</a> · <a href="privacy.html">Privacy &amp; Cookies</a> · <a href="./">Bill tracker</a></p>
+{feedback_footer}
 </footer>
+<script src="feedback.js"></script>
 </body></html>
 """
 
@@ -278,13 +291,14 @@ def pages(cfg):
         c = html.escape(contact)
         contact_html = f'<a href="mailto:{c}">{c}</a>' if "@" in contact and " " not in contact and not contact.startswith("http") else (f'<a href="{c}" rel="noopener">{c}</a>' if contact.startswith("http") else c)
     else:
-        contact_html = "<i>Contact details coming soon.</i>"
+        contact_html = ""
+    contact_block = ("<p>" + contact_html + "</p>") if contact_html else ""
     about = f"""<h1>About the {html.escape(name)}</h1>
 <p>The {html.escape(name)} follows every bill and joint resolution in the Missouri General Assembly. It shows where each bill stands, upcoming committee hearings, and the official bill summaries, with links to the official pages on the Missouri House and Senate websites.</p>
 <p>You can star <b>★ Key</b> bills, add bills to your <b>👁 Watch</b> list, mark bills Supported, Opposed or Neutral, and use the <b>Scorecard</b> to see how legislators voted on the bills you care about. These choices are saved only in your own browser.</p>
 <p>The tracker is a project of <b>Missouri Strategies</b>. It is an independent tracker and is not affiliated with the Missouri General Assembly.</p>
 <h2 id="contact">Contact</h2>
-<p>{contact_html}</p>
+{contact_block}{FEEDBACK_ABOUT}
 <h2 id="sponsor">Sponsor this tracker</h2>
 <p>The tracker is free to use and is supported by advertising and sponsors. If your organization would like to sponsor it, please use the contact above.</p>
 """
@@ -292,6 +306,7 @@ def pages(cfg):
 <p>This page explains, in plain terms, what the {html.escape(name)} stores and what advertising may do.</p>
 <h2>Your picks stay in your browser</h2>
 <p>There are no accounts and no sign-in. The bills you mark as ★ Key or 👁 Watch, your Supported/Opposed/Neutral positions, your scorecard weights, and your light or dark mode choice are saved in your own browser's local storage. They are not sent to us, and they do not follow you to another browser or device. Clearing your browser data for this site removes them.</p>
+{FEEDBACK_PRIVACY}
 <h2>Advertising</h2>
 <p>This site may show ads from Google AdSense. Google and its partners may use cookies or similar technology to show and measure ads, including ads based on your visits to this and other websites. You can learn more about how Google uses information from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>, and about Google's advertising policies at <a href="https://support.google.com/adsense/answer/48182" target="_blank" rel="noopener">Google AdSense program policies</a>. You can manage ad personalization at <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a>.</p>
 <p>Some ads may be sponsor banners sold directly. Clicking a sponsor banner takes you to the sponsor's website, which has its own privacy practices.</p>
@@ -307,7 +322,7 @@ def pages(cfg):
         ("about.html", "About", f"About the {name}, a project of Missouri Strategies.", about),
         ("privacy.html", "Privacy & Cookies", f"Privacy and cookies on the {name}.", privacy),
     ):
-        out[file] = add_donations(PAGE.format(title=html.escape(title), name=html.escape(name), desc=html.escape(desc), url=html.escape(url), file=file, body=body, logo=LOGO_TAG), cfg, file)
+        out[file] = add_donations(PAGE.format(title=html.escape(title), name=html.escape(name), desc=html.escape(desc), url=html.escape(url), file=file, body=body, logo=LOGO_TAG, feedback_footer=FEEDBACK_FOOTER), cfg, file)
     return out
 
 
@@ -369,7 +384,13 @@ html.dark .adslot[data-adkind="house"]{background:transparent}
  body{padding-right:320px}
  .pub-layout-side{position:fixed;top:90px;right:10px;width:300px;padding:0}
 }
+.feedback [hidden]{display:none!important}
+html.dark .feedback a{color:#93c5fd}
+.feedback [data-feedback-address]{overflow-wrap:anywhere;user-select:all}
+.feedback-copy{cursor:pointer;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111);border-radius:12px;padding:2px 9px;font-size:12px}
+html.dark .feedback a.feedback-btn,.feedback a.feedback-btn{display:inline-block;background:#0b3d6b;color:#fff;border-radius:14px;padding:5px 12px;font-weight:600;text-decoration:none;margin-bottom:8px}
 @media print{.adslot,.sponsor-strip,.pub-layout-side,#pubfoot{display:none!important}body{padding-right:0}}
+@media print{.feedback{display:none}}
 """
 
 
