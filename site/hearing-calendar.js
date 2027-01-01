@@ -323,7 +323,8 @@
       (d.bills || []).forEach(function (b) {
         var key = ka.indexOf(b.id) >= 0 || (kd.indexOf(b.id) < 0 && !!b.key);
         var watched = wa.indexOf(b.id) >= 0 && wd.indexOf(b.id) < 0;
-        if (key || watched) chosen[b.id] = 1;
+        var keyword = window.KW && KW.matchesBill && KW.matchesBill(b);
+        if (key || watched || keyword) chosen[b.id] = 1;
       });
       var now = Date.now(), seen = {}, events = [];
       function add(x) {
@@ -344,8 +345,8 @@
     }
 
     function bulk() {
-      return '<div class="day hcal-bulk"><button type="button" class="hcal-btn" id="hcal-all">📅 Add all my Key/Watch hearings</button>' +
-        '<div class="hcal-hint">Downloads one Apple / Outlook calendar file with all upcoming hearings for bills you marked Key or Watch in this browser. Includes reminders 15 minutes, 1 hour, and 1 day before.</div>' +
+      return '<div class="day hcal-bulk"><button type="button" class="hcal-btn" id="hcal-all">📅 Add all my Key/Watch/keyword hearings</button>' +
+        '<div class="hcal-hint">Downloads one Apple / Outlook calendar file with all upcoming hearings for bills you marked Key or Watch, or that match your keywords, in this browser. Includes reminders 15 minutes, 1 hour, and 1 day before.</div>' +
         '<div class="hcal-status" id="hcal-status" role="status" aria-live="polite"></div></div>';
     }
 
@@ -383,8 +384,8 @@
         }
         var status = document.getElementById("hcal-status");
         if (!result.events.length) {
-          status.textContent = result.saved ? "No upcoming hearings are posted for your Key or Watch bills yet." :
-            "Mark bills as Key or Watch first, then come back here to download their hearings.";
+          status.textContent = result.saved ? "No upcoming hearings are posted for your Key, Watch, or keyword bills yet." :
+            "Mark bills as Key or Watch, or save a keyword, then come back here to download their hearings.";
           return;
         }
         download(result.events, "missouri-my-hearings.ics");

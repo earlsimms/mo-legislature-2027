@@ -238,6 +238,23 @@ html.dark .hcal summary:focus-visible,html.dark .hcal a:focus-visible,html.dark 
 html.dark .hcal .hcal-ics{background:#1d4ed8;border-color:#93c5fd;color:#fff}
 @media(max-width:600px){.hcal>summary,.hcal-btn{padding:7px 12px;font-size:13px}.hcal-menu{max-width:none}.hcal .hcal-action{padding:9px 10px}.hrow>div{min-width:0;overflow-wrap:anywhere}}
 @media print{.hcal,.hcal-none,.hcal-bulk{display:none!important}}
+.kwpanel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 16px 10px}
+.kwform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kwform label{font-weight:700}
+.kwform input{flex:1 1 180px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.kwform button,.kwchip button{cursor:pointer}
+.kwform button{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:14px;padding:5px 12px;font-weight:600}
+.kwchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kwchip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:2px 8px;font-size:13px}
+.kwchip button{border:0;background:transparent;color:var(--mute);font-size:16px;line-height:1;padding:0 2px}
+.kwempty,.kwhint{color:var(--mute);font-size:12px}
+.kwhint{margin-top:6px}
+mark.kwhit{background:#fde68a;color:#111;border-radius:2px;padding:0 1px}
+html.dark mark.kwhit{background:#854d0e;color:#fef3c7}
+.badge.kwnew{background:#dbeafe;color:#1e3a8a}
+html.dark .badge.kwnew{background:#1e3a8a;color:#dbeafe}
+.kwmatched{font-size:12px;color:var(--mute);margin-top:2px}
+@media(max-width:600px){.kwpanel{margin-left:10px;margin-right:10px}}
 </style>
 <script>(function(){var k="mo-leg-dark",s=localStorage.getItem(k),u=(location.search.match(/theme=(dark|light)/)||[])[1],d=u?u==="dark":s?s==="1":matchMedia("(prefers-color-scheme: dark)").matches;function a(v){document.documentElement.classList.toggle("dark",v);var b=document.getElementById("darkbtn");if(b)b.textContent=v?"☀️ Light mode":"🌙 Dark mode"}a(d);document.addEventListener("DOMContentLoaded",function(){a(d);document.getElementById("darkbtn").onclick=function(){d=!d;localStorage.setItem(k,d?"1":"0");a(d)}})})()</script>
 </head><body>
@@ -298,6 +315,7 @@ html.dark .hcal .hcal-ics{background:#1d4ed8;border-color:#93c5fd;color:#fff}
 <section id="printsc" hidden></section>
 <section id="sources"></section>
 <script src="hearing-calendar.js"></script>
+<script src="keyword-watch.js"></script>
 <script src="key-sync.js"></script>
 <script src="scorecard.js"></script>
 <script src="scorecard-ui.js"></script>
@@ -427,7 +445,7 @@ function shiftDay(iso,n){var p=iso.split("-").map(Number),d=new Date(Date.UTC(p[
 function isNewBill(b){if(b.filed_date){var t=ctDay(),y=shiftDay(t,-1);return b.filed_date===t||b.filed_date===y}
  if(b.first_seen){var ms=Date.parse(b.first_seen);return !isNaN(ms)&&ms<=Date.now()+36e5&&Date.now()-ms<=48*36e5}return false}
 function newSortKey(b){if(b.filed_date)return b.filed_date+"T23:59:59";return b.first_seen||""}
-function inTab(b){if(TAB==="key")return isKey(b);if(TAB==="watch")return isWatch(b);if(TAB==="key,watch")return isKey(b)||isWatch(b);if(TAB==="new")return isNewBill(b);if(TAB==="house")return b.chamber==="House"&&!/JR$/.test(b.type);if(TAB==="senate")return b.chamber==="Senate"&&!/JR$/.test(b.type);if(TAB==="jr")return /JR$/.test(b.type);if(TAB==="moving")return !!b.moving;return true}
+function inTab(b){if(TAB==="kw")return !!(window.KW&&KW.matchesBill(b));if(TAB==="key")return isKey(b);if(TAB==="watch")return isWatch(b);if(TAB==="key,watch")return isKey(b)||isWatch(b);if(TAB==="new")return isNewBill(b);if(TAB==="house")return b.chamber==="House"&&!/JR$/.test(b.type);if(TAB==="senate")return b.chamber==="Senate"&&!/JR$/.test(b.type);if(TAB==="jr")return /JR$/.test(b.type);if(TAB==="moving")return !!b.moving;return true}
 function anyFilter(){return [document.getElementById("q").value.trim(),fsp.value,fcm.value,ftp.value,fst.value,fpt.value,fpos&&fpos.value,fchg.checked].some(Boolean)}
 function filtered(){var q=document.getElementById("q").value.trim().toLowerCase().replace(/\s+/g," "),sp=fsp.value,cm=fcm.value,tp=ftp.value,st=fst.value,pt=fpt.value,ch=fchg.checked;
  var qn=q.replace(/\s/g,"");
@@ -450,10 +468,12 @@ function render(keep){var cal=document.getElementById("cal"),g=document.getEleme
  sc.hidden=true;sc.innerHTML="";
  if(TAB==="cal"){g.style.display="none";c.style.display="none";more.style.display="none";document.getElementById("count").textContent="";document.getElementById("note").textContent="";cal.style.display="block";calendar();return}
  cal.style.display="none";g.style.display="";c.style.display="";if(!keep)SHOWN=120;var r=filtered();
+ var kwp=document.getElementById("kwpanel");if(kwp)kwp.remove();if(TAB==="kw"&&window.KW){g.insertAdjacentHTML("beforebegin",KW.panel())}
  document.getElementById("note").textContent=TAB==="new"?"The House and Senate publish the filed or prefiled date without a time, so this tab counts bills whose official filed date is today or yesterday (Central Time). If a bill has no official date, it is counted from when this site first saw it, over the last 48 hours. Newest first.":TAB==="moving"?(D.moving_note||"")+" Includes bills with an upcoming hearing, on a floor calendar, or with an action in the last 7 days.":TAB==="key"&&!r.length?"":"";
  document.getElementById("count").textContent=r.length.toLocaleString()+" bill"+(r.length===1?"":"s")+(r.length>SHOWN?" · showing "+SHOWN:"")+(fpos&&fpos.value?" · position: "+(fpos.value==="none"?"No position":POSN[fpos.value]):"");
  g.innerHTML=r.length?(TAB==="key,watch"?combinedHtml(r):r.slice(0,SHOWN).map(card).join("")):'<div class="empty">'+(!D.bills.length?"<b>No bills prefiled yet for the "+esc(CFG.session_label||"session")+".</b><br>House and Senate prefiling opens December 1. Bills show up here within about an hour of being posted on house.mo.gov and senate.mo.gov (December checks run hourly 7 AM–9 PM Central).":TAB==="key"&&!anyFilter()?"No key bills yet. Tap ☆ Key on any bill to add it here.":TAB==="key,watch"&&!anyFilter()?"<b>No key or watched bills yet.</b><br>Tap ☆ Key or 👁 Watch on any bill to add it here.":TAB==="watch"&&!D.bills.some(isWatch)?"<b>No watched bills yet.</b><br>Tap 👁 Watch, just to the right of ☆ Key on any bill, to follow it here. Watched bills are private to you and sync with your key bills. A bill that is only watched (not starred as key) is left out of the scorecard.":TAB==="new"&&!D.bills.some(isNewBill)?"<b>No new bills in the last 48 hours.</b><br>Bills appear here when the House or Senate posts them with a filed or prefiled date of today or yesterday.":"No bills match these filters.")+'</div>';
  more.style.display=r.length>SHOWN?"block":"none";
+ if(TAB==="kw"&&window.KW)KW.decorate(g);
  if(POSFOCUS){var pf=document.getElementById(POSFOCUS);if(pf&&document.activeElement!==pf)pf.focus()}}
 function houseHearingNotice(days,by,hs,today,endS){
  function upcoming(x){return x.chamber==="House"&&(!x.date||(x.date>=today&&x.date<=endS))}
@@ -494,7 +514,7 @@ function calendar(){var cal=document.getElementById("cal"),hs=D.hearings||[],key
   h+='</div>'});
  cal.innerHTML=h}
 function tabs(){var n={key:0,watch:0,new:0,house:0,senate:0,jr:0,moving:0};D.bills.forEach(function(b){if(isKey(b))n.key++;if(isWatch(b))n.watch++;if(isNewBill(b))n.new++;if(/JR$/.test(b.type))n.jr++;else if(b.chamber==="House")n.house++;else n.senate++;if(b.moving)n.moving++});
- var hc=(D.hearings||[]).length;var T=[["key","★ Key bills",n.key],["watch","👁 Watch",n.watch],["new","New bills",n.new],["house","House bills",n.house],["senate","Senate bills",n.senate],["jr","Joint resolutions",n.jr],["moving","Moving this week",n.moving],["cal","Hearings calendar",hc],["score","📊 Scorecard",scoreTabCount()],["pred","🔮 Predictions",window.predTabCount?predTabCount():0]];
+ var hc=(D.hearings||[]).length;var T=[["key","★ Key bills",n.key],["watch","👁 Watch",n.watch],["new","New bills",n.new],["house","House bills",n.house],["senate","Senate bills",n.senate],["jr","Joint resolutions",n.jr],["moving","Moving this week",n.moving],["cal","Hearings calendar",hc],["kw","Keyword matches",window.KW?KW.count():0],["score","📊 Scorecard",scoreTabCount()],["pred","🔮 Predictions",window.predTabCount?predTabCount():0]];
  document.getElementById("tabs").innerHTML=T.map(function(t){var on=(t[0]==="key"||t[0]==="watch")?kwOn(t[0]):TAB===t[0];var toggle=(t[0]==="key"||t[0]==="watch")?' aria-pressed="'+(on?"true":"false")+'"':' aria-pressed="'+(on?"true":"false")+'"';
   return'<button data-tab="'+t[0]+'" class="'+(on?"on":"")+'"'+toggle+'>'+t[1]+'<span class="n">'+t[2].toLocaleString()+'</span></button>'}).join("")}
 function opts(id,vals){var el=document.getElementById(id),first=el.options[0].outerHTML;el.innerHTML=first+vals.map(function(v){return'<option>'+esc(v)+'</option>'}).join("")}
@@ -506,6 +526,8 @@ function enforceExclusive(){var ch=false;var sess={add:KEYS.add||[],del:KEYS.del
  (WATCH.add||[]).slice().forEach(function(id){var b=D.bills.find(function(x){return x.id===id});if(b&&b.key&&isKey(b)){unwatchId(id,Math.max(Date.now(),+(WATCH.ts||{})[id]||0)+1);ch=true}});
  return ch}
 function init(d){D=d;CFG=d.config;KEYS=loadKeys();POS=loadPos();WT=loadWt();WATCH=loadWatch();
+ if(!window.KW&&window.MOKeywords){window.KW=MOKeywords({year:function(){return CFG.session_year},bills:function(){return D.bills},tab:function(){return TAB},rerender:function(){tabs();render(true)}})}
+ if(window.KW)KW.load();
  if(enforceExclusive()&&window.MOKeySync)MOKeySync.schedulePush();
  document.getElementById("title").textContent=(CFG.title||"Bill Tracker")+" · "+(CFG.session_label||"");
  document.getElementById("gen").textContent="Updated "+ct(d.generated);
@@ -603,7 +625,7 @@ function setupKeySync(){
  var fromHash=MOKeySync.decodeHash(location.hash||"");
  if(fromHash)offerImport(fromHash);
  if(MOKeySync.getToken())MOKeySync.pullAndMerge().catch(function(){})}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t){clickTab(t.dataset.tab);if(STAT){STAT="";setStatUrl()}tabs();render();renderStatBar();return}var stb=e.target.closest("[data-stat]");if(stb){applyStat(stb.dataset.stat);return}if(e.target.closest("#statclear")){clearStat();return}var k=e.target.closest("[data-k]");if(k){toggleKey(k.dataset.k);return}var wb=e.target.closest("[data-w]");if(wb){toggleWatch(wb.dataset.w);return}var sb=e.target.closest("[data-s]");if(sb){var id=sb.dataset.s;if(OPEN[id]){delete OPEN[id];render(true);return}OPEN[id]=1;render(true);
+document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t){if(TAB==="kw"&&window.KW)KW.markSeen();clickTab(t.dataset.tab);if(STAT){STAT="";setStatUrl()}tabs();render();renderStatBar();return}var stb=e.target.closest("[data-stat]");if(stb){applyStat(stb.dataset.stat);return}if(e.target.closest("#statclear")){clearStat();return}var k=e.target.closest("[data-k]");if(k){toggleKey(k.dataset.k);return}var wb=e.target.closest("[data-w]");if(wb){toggleWatch(wb.dataset.w);return}var sb=e.target.closest("[data-s]");if(sb){var id=sb.dataset.s;if(OPEN[id]){delete OPEN[id];render(true);return}OPEN[id]=1;render(true);
   if(!FULL){FULLP=FULLP||fetch("data/summaries-full.json?"+D.generated).then(function(r){return r.json()});FULLP.then(function(j){FULL=j;render(true)}).catch(function(){delete OPEN[id];FULLP=null;render(true);alert("Could not load the full summary. Use the official summary link instead.")})}return}
  var c=e.target.closest("[data-t]");if(c){ftp.value=c.dataset.t;if(TAB==="key"||TAB==="cal"){TAB="all"}render();tabs();window.scrollTo({top:document.getElementById("tabs").offsetTop,behavior:"smooth"})}});
 var fsp,fcm,ftp,fst,fpt,fpos,fchg,srt,more;
